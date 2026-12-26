@@ -1,4 +1,5 @@
 target/
+node_modules/
 site/node_modules/
 site/.next/
 site/next-env.d.ts

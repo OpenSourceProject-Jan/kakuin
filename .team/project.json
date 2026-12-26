@@ -1,0 +1,7 @@
+{
+  "commands": {
+    "build": "cargo build",
+    "lint": "cargo clippy --all-targets -- -D warnings",
+    "test": "cargo test"
+  }
+}

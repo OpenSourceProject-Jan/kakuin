@@ -1,0 +1,18 @@
+services:
+  kakuin:
+    build: .
+    image: kakuin:local
+    container_name: kakuin-ui
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ".:/workspace"
+    working_dir: /workspace
+    command: ["ui", "--workdir", "/workspace", "--host", "0.0.0.0", "--port", "8765", "--no-open"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8765/api/state"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

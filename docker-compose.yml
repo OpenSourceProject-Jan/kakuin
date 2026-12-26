@@ -1,18 +1,48 @@
 services:
   kakuin:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: "${KAKUIN_VERSION:-0.2.0}"
     image: kakuin:local
     container_name: kakuin-ui
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
     ports:
-      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:${KAKUIN_PORT:-8765}:8765"
     volumes:
-      - ".:/workspace"
+      - "${KAKUIN_WORKSPACE:-.}:/workspace"
     working_dir: /workspace
-    command: ["ui", "--workdir", "/workspace", "--host", "0.0.0.0", "--port", "8765", "--no-open"]
+    command:
+      [
+        "ui",
+        "--workdir",
+        "/workspace",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8765",
+        "--no-open",
+      ]
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8765/api/state"]
-      interval: 10s
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8765/api/state",
+        ]
+      interval: 15s
       timeout: 3s
       retries: 3
       start_period: 5s

@@ -1,0 +1,8 @@
+export PATH="$HOME/.cargo/bin:$PATH"
+
+node scripts/check-branch-name.mjs --mode=commit
+npx lint-staged
+
+if git diff --cached --name-only | grep -q '^site/'; then
+  npm --prefix site run typecheck
+fi

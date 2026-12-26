@@ -1,0 +1,25 @@
+[package]
+name = "kakuin"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.75"
+description = "An AI engineering team that signs off only with evidence: role sub-agents, deterministic gates and evidence tracing for Claude Code, Codex and Antigravity, with an embedded Next.js UI."
+license = "MIT"
+repository = "https://github.com/OWNER/kakuin"
+readme = "README.md"
+keywords = ["ai-agents", "claude-code", "codex", "antigravity", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = ["legacy/", "site/node_modules/", "site/.next/", "assets/*.png"]
+
+[dependencies]
+# Dải phiên bản giữ MSRV 1.75 (các bản mới hơn của indexmap/serde yêu cầu Cargo mới hơn).
+serde_json = { version = ">=1.0.100, <1.0.130", features = ["preserve_order"] }
+serde = { version = ">=1.0.190, <1.0.210", default-features = false }
+indexmap = { version = ">=2.0, <2.3", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

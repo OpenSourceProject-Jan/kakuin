@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo.svg" alt="Kakuin" width="380">
+  <img src="assets/logo.svg" alt="Kakuin" width="340">
 </picture>
 
 ### An AI engineering team that signs off only with evidence.
@@ -17,7 +17,10 @@ One tiny Rust binary: role-based sub-agents, deterministic gates and evidence tr
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Web UI](#the-web-ui--workbench) · [Docs](#documentation) · [Roadmap](docs/ROADMAP.md) · [Tiếng Việt](docs/README.vi.md)
 
-<img src="assets/banner.svg" alt="Floor plan of the Kakuin office: one room per role, every door is a gate" width="860">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner.svg" alt="Kakuin: An AI engineering team that signs off only with evidence" width="860">
+</picture>
 
 </div>
 
@@ -146,7 +149,7 @@ assets/           brand marks, banner SVG, social preview
 data/             single source of truth embedded in binary (roles, skills, gates, schemas, templates)
 docs/             all docs (README.md index, README.vi.md, ROADMAP.md, THIRD_PARTY_NOTICES.md, technical guides)
 legacy/python/    frozen v0.1 Python reference (headless orchestrator not yet ported)
-scripts/          repo tooling (e.g. make_assets.py)
+scripts/          repo tooling (e.g. make_assets.mjs, check-branch-name.mjs)
 site/             Next.js 16 bilingual UI & workbench (embedded from site/out/ & Cloudflare-ready)
   app/            App Router pages (/, /triage, /gates, /roles, /setup, /office)
   components/     landing/, layout/, ui/, workbench/

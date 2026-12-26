@@ -1,2 +1,237 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Kakuin"><defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32,0H0V32" fill="none" stroke="#D8E4ED" stroke-width="1"/></pattern></defs><rect width="1280" height="640" fill="#F3F6F8"/><rect width="1280" height="640" fill="url(#g)"/><g transform="translate(80,92) scale(1.5)"><rect x="2" y="2" width="60" height="60" rx="7" fill="#D8412F"/><rect x="6.5" y="6.5" width="51" height="51" rx="4" fill="none" stroke="#FBF7F2" stroke-width="1.4" opacity=".55"/><g transform="translate(13.5,12.5) scale(.62)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24,56H8V8H56V56H40" stroke="#FBF7F2" stroke-width="7"/><path d="M40,56V40" stroke="#FBF7F2" stroke-width="4"/><path d="M24,56A16,16 0 0 1 40,40" stroke="#FBF7F2" stroke-width="3.2" stroke-dasharray="1 5"/><circle cx="27" cy="26" r="9.5" fill="#FBF7F2" stroke="none"/><path d="M22.4,26.2L25.8,29.6L31.8,22.6" stroke="#D8412F" stroke-width="3.2"/></g></g><g transform="translate(200,102) scale(1.9)"><g fill="none" stroke="#16293D" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2,0)"><path d="M0,0V40"/><path d="M21,14L1,29"/><path d="M7,24L22,40"/></g><g transform="translate(36,0)"><path d="M26,27A13,13 0 1 0 0,27A13,13 0 1 0 26,27"/><path d="M26,14V40"/></g><g transform="translate(74,0)"><path d="M0,0V40"/><path d="M21,14L1,29"/><path d="M7,24L22,40"/></g><g transform="translate(108,0)"><path d="M0,14V28A11,12 0 0 0 22,28"/><path d="M22,14V40"/></g><g transform="translate(142,0)"><path d="M0,14V40"/><rect x="-3.6" y="-0.6" width="7.2" height="7.2" rx="1.3" fill="#D8412F" stroke="none"/></g><g transform="translate(154,0)"><path d="M0,14V40"/><path d="M0,28A11,14 0 0 1 22,28V40"/></g></g></g><text x="80" y="282" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="35" font-weight="650" fill="#16293D">An AI engineering team that</text><text x="80" y="328" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="35" font-weight="650" fill="#16293D">signs off only with evidence.</text><rect x="80" y="372" width="520" height="150" rx="6" fill="#FFFFFF" stroke="#16293D" stroke-width="3"/><rect x="100" y="404" width="26" height="26" rx="4" fill="#D8412F"/><path d="M107,417L111,422L119,412" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="140" y="424" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#16293D">AC-1</text><text x="206" y="424" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" fill="#16293D">tests/test_login.py</text><rect x="100" y="448" width="26" height="26" rx="4" fill="#D8412F"/><path d="M107,461L111,466L119,456" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="140" y="468" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#16293D">AC-2</text><text x="206" y="468" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" fill="#16293D">gate: build, lint, test</text><rect x="100" y="492" width="26" height="26" rx="4" fill="none" stroke="#D946EF" stroke-width="2.5" stroke-dasharray="4 3"><animate attributeName="opacity" values="1;.25;1" dur="1.3s" repeatCount="indefinite"/></rect><text x="140" y="512" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#16293D">AC-3</text><text x="206" y="512" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" fill="#16293D">reviewer: VETO → rework 1/2</text><rect x="80" y="556" width="132" height="34" rx="17" fill="none" stroke="#16293D" stroke-width="2"/><text x="146" y="578" text-anchor="middle" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#16293D">Claude Code</text><rect x="224" y="556" width="84" height="34" rx="17" fill="none" stroke="#16293D" stroke-width="2"/><text x="266" y="578" text-anchor="middle" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#16293D">Codex</text><rect x="320" y="556" width="122" height="34" rx="17" fill="none" stroke="#16293D" stroke-width="2"/><text x="381" y="578" text-anchor="middle" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="15" fill="#16293D">Antigravity</text><rect x="690" y="252" width="472" height="80" fill="#E4EDF4"/><rect x="690" y="122" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="730" y1="252" x2="760" y2="252" stroke="#E4EDF4" stroke-width="9"/><line x1="760" y1="252" x2="760" y2="222" stroke="#16293D" stroke-width="3.5"/><path d="M730,252 A30,30 0 0 1 760,222" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="746" cy="184" r="9" fill="#D8412F"></circle><text x="746" y="152" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">requirements</text><rect x="810" y="122" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="850" y1="252" x2="880" y2="252" stroke="#E4EDF4" stroke-width="9"/><line x1="880" y1="252" x2="880" y2="222" stroke="#16293D" stroke-width="3.5"/><path d="M850,252 A30,30 0 0 1 880,222" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="866" cy="184" r="9" fill="#D8412F"></circle><text x="866" y="152" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">architect</text><rect x="930" y="122" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="970" y1="252" x2="1000" y2="252" stroke="#E4EDF4" stroke-width="9"/><line x1="1000" y1="252" x2="1000" y2="222" stroke="#16293D" stroke-width="3.5"/><path d="M970,252 A30,30 0 0 1 1000,222" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="986" cy="184" r="9" fill="#F2C230"></circle><text x="986" y="152" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">implementer</text><rect x="1050" y="122" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="1090" y1="252" x2="1120" y2="252" stroke="#E4EDF4" stroke-width="9"/><line x1="1120" y1="252" x2="1120" y2="222" stroke="#16293D" stroke-width="3.5"/><path d="M1090,252 A30,30 0 0 1 1120,222" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="1106" cy="184" r="9" fill="#D8412F"></circle><text x="1106" y="152" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">test-engineer</text><rect x="690" y="332" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="730" y1="332" x2="760" y2="332" stroke="#E4EDF4" stroke-width="9"/><line x1="760" y1="332" x2="760" y2="362" stroke="#16293D" stroke-width="3.5"/><path d="M730,332 A30,30 0 0 0 760,362" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="746" cy="394" r="9" fill="#D8412F"></circle><text x="746" y="438" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">security</text><rect x="810" y="332" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="850" y1="332" x2="880" y2="332" stroke="#E4EDF4" stroke-width="9"/><line x1="880" y1="332" x2="880" y2="362" stroke="#16293D" stroke-width="3.5"/><path d="M850,332 A30,30 0 0 0 880,362" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="866" cy="394" r="9" fill="#D8412F"></circle><text x="866" y="438" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">verifier</text><rect x="930" y="332" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="970" y1="332" x2="1000" y2="332" stroke="#E4EDF4" stroke-width="9"/><line x1="970" y1="332" x2="1000" y2="332" stroke="#D946EF" stroke-width="5"/><circle cx="986" cy="394" r="9" fill="#D946EF"><animate attributeName="opacity" values="1;.3;1" dur="1.3s" repeatCount="indefinite"/></circle><text x="986" y="438" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">reviewer</text><rect x="1050" y="332" width="112" height="130" fill="#FFFFFF" stroke="#16293D" stroke-width="5"/><line x1="1090" y1="332" x2="1120" y2="332" stroke="#E4EDF4" stroke-width="9"/><line x1="1120" y1="332" x2="1120" y2="362" stroke="#16293D" stroke-width="3.5"/><path d="M1090,332 A30,30 0 0 0 1120,362" fill="none" stroke="#0E9F8E" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="1106" cy="394" r="9" fill="#D8412F"></circle><text x="1106" y="438" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#16293D">sre-release</text><circle r="7" fill="#F2C230" stroke="#16293D" stroke-width="2"><animateMotion dur="7s" begin="0.0s" repeatCount="indefinite" path="M690,292 H1162"/></circle><circle r="7" fill="#F2C230" stroke="#16293D" stroke-width="2"><animateMotion dur="7s" begin="2.3s" repeatCount="indefinite" path="M690,292 H1162"/></circle><circle r="7" fill="#F2C230" stroke="#16293D" stroke-width="2"><animateMotion dur="7s" begin="4.6s" repeatCount="indefinite" path="M690,292 H1162"/></circle><text x="690" y="106" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" fill="#2F5D8A">floor plan: every door is a gate</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Kakuin — An AI engineering team that signs off only with evidence">
+<defs>
+<linearGradient id="bl-seal" x1="12" y1="0" x2="52" y2="64" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="#F15A42"/>
+  <stop offset="52%" stop-color="#D8412F"/>
+  <stop offset="100%" stop-color="#A82417"/>
+</linearGradient>
+<linearGradient id="bl-rim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="rgba(255,255,255,0.32)"/>
+  <stop offset="35%" stop-color="rgba(255,255,255,0)"/>
+  <stop offset="100%" stop-color="rgba(0,0,0,0.20)"/>
+</linearGradient>
+<radialGradient id="bl-glow" cx="50%" cy="18%" r="70%">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="bl-seal-dot" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#FF684F"/>
+  <stop offset="100%" stop-color="#D8412F"/>
+</linearGradient>
+<pattern id="bl-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+  <path d="M32 0H0V32" fill="none" stroke="rgba(22,41,61,0.065)" stroke-width="1"/>
+</pattern>
+<radialGradient id="bl-amb-red" cx="18%" cy="22%" r="48%">
+  <stop offset="0%" stop-color="#D8412F" stop-opacity="0.10"/>
+  <stop offset="100%" stop-color="#D8412F" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="bl-amb-teal" cx="84%" cy="74%" r="46%">
+  <stop offset="0%" stop-color="#0E9F8E" stop-opacity="0.09"/>
+  <stop offset="100%" stop-color="#0E9F8E" stop-opacity="0"/>
+</radialGradient>
+<filter id="bl-shadow" x="-10%" y="-10%" width="120%" height="130%">
+  <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#16293D" flood-opacity="0.14"/>
+</filter>
+</defs>
+
+<!-- Background canvas -->
+<rect width="1280" height="640" fill="#F4F0E7"/>
+<rect width="1280" height="640" fill="url(#bl-grid)"/>
+<rect width="1280" height="640" fill="url(#bl-amb-red)"/>
+<rect width="1280" height="640" fill="url(#bl-amb-teal)"/>
+<rect x="0.75" y="0.75" width="1278.5" height="638.5" fill="none" stroke="rgba(22,41,61,0.12)" stroke-width="1.5"/>
+
+<!-- Left Column: Brand Lockup + Tagline + Evidence Card + Pills -->
+<g transform="translate(70,84)">
+  <g transform="scale(1.22)">
+    <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bl-seal)"/>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bl-glow)"/>
+<rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="url(#bl-rim)" stroke-width="1.5"/>
+<rect x="7" y="7" width="50" height="50" rx="9.5" fill="none" stroke="#FBF7F2" stroke-opacity="0.22" stroke-width="1.25"/>
+<g transform="translate(13.5,13.5) scale(0.578)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Subtle recessed carved shadow for crisp depth -->
+  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#7A180F" stroke-opacity="0.38" stroke-width="8.6" transform="translate(0,1.6)"/>
+  <!-- Architectural room walls with open bottom gate threshold -->
+  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#FBF7F2" stroke-width="8"/>
+  <!-- Door swing wedge (clean solid translucent arc, sharp at 16px) -->
+  <path d="M42,56 L42,36 A20,20 0 0 0 22,56 Z" fill="#FBF7F2" fill-opacity="0.22" stroke="none"/>
+  <path d="M22,56 A20,20 0 0 1 42,36" stroke="#FBF7F2" stroke-opacity="0.62" stroke-width="3.2"/>
+  <!-- Open hinged door leaf -->
+  <path d="M42,56 V36" stroke="#FBF7F2" stroke-width="5.2"/>
+  <!-- Confident evidence checkmark carved inside room (clear gap above door arc) -->
+  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#7A180F" stroke-opacity="0.4" stroke-width="7.6" transform="translate(0,1.6)"/>
+  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#FFFFFF" stroke-width="7.0"/>
+</g>
+  </g>
+  <g transform="translate(96,10) scale(1.26)">
+    <g fill="#121B26">
+  <!-- k -->
+  <path d="M0 0H7.8V26.2L19.4 14H28.8L16.3 26.8L29.6 46H20.3L10.8 31.8L7.8 34.9V46H0V0Z"/>
+  <!-- a (geometric single-story bowl + stem, evenodd counter) -->
+  <path fill-rule="evenodd" d="M62.8 14H55.2V17.4C52.9 14.9 49.4 13.3 45.2 13.3C36.6 13.3 30.2 20.1 30.2 30C30.2 39.9 36.6 46.7 45.2 46.7C49.5 46.7 53 45.1 55.2 42.6V46H62.8V14ZM46.6 20.2C51.8 20.2 55.4 24.1 55.4 30C55.4 35.9 51.8 39.8 46.6 39.8C41.4 39.8 38.0 35.9 38.0 30C38.0 24.1 41.4 20.2 46.6 20.2Z"/>
+  <!-- k -->
+  <path d="M70.6 0H78.4V26.2L90.0 14H99.4L86.9 26.8L100.2 46H90.9L81.4 31.8L78.4 34.9V46H70.6V0Z"/>
+  <!-- u -->
+  <path d="M103.6 14H111.4V31.6C111.4 36.8 114.2 39.8 119.0 39.8C123.7 39.8 126.9 36.5 126.9 31.2V14H134.7V46H127.1V41.9C124.8 45.0 121.3 46.7 116.7 46.7C108.9 46.7 103.6 41.5 103.6 32.8V14Z"/>
+  <!-- i stem -->
+  <rect x="142.8" y="14" width="7.8" height="32" rx="1"/>
+  <!-- n -->
+  <path d="M158.8 14H166.4V18.1C168.7 15.0 172.2 13.3 176.8 13.3C184.6 13.3 189.9 18.5 189.9 27.2V46H182.1V28.4C182.1 23.2 179.3 20.2 174.5 20.2C169.8 20.2 166.6 23.5 166.6 28.8V46H158.8V14Z"/>
+</g>
+<!-- Cinnabar chamfered square seal dot above i (crisp bright vermilion) -->
+<rect x="142.3" y="0.6" width="8.8" height="8.8" rx="2.4" fill="url(#bl-seal-dot)"/>
+  </g>
+</g>
+
+<text x="72" y="246" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="38" font-weight="700" letter-spacing="-0.8" fill="#121B26">An AI engineering team</text>
+<text x="72" y="294" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="38" font-weight="700" letter-spacing="-0.8" fill="#121B26">that signs off only with</text>
+<text x="72" y="342" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="38" font-weight="700" letter-spacing="-0.8" fill="#D8412F">evidence.</text>
+
+<!-- Evidence Gate Card -->
+<g transform="translate(72,378)" filter="url(#bl-shadow)">
+  <rect width="536" height="162" rx="14" fill="rgba(255,255,255,0.92)" stroke="rgba(22,41,61,0.12)" stroke-width="1.25"/>
+  <path d="M14 0H522A14 14 0 0 1 536 14V34H0V14A14 14 0 0 1 14 0Z" fill="rgba(22,41,61,0.04)"/>
+  <line x1="0" y1="34" x2="536" y2="34" stroke="rgba(22,41,61,0.09)" stroke-width="1"/>
+  <text x="16" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#516072">$ kakuin trace --spec SPEC.md --verdicts v/</text>
+  <rect x="466" y="9" width="56" height="17" rx="5" fill="rgba(217,70,239,0.18)"/>
+  <text x="494" y="21" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#86198F">exit 2</text>
+
+  <!-- Row 1 -->
+  <rect x="16" y="48" width="22" height="22" rx="6" fill="url(#bl-seal-dot)"/>
+  <path d="M22,59 L25.5,62.5 L32,55" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="63" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#121B26">AC-1</text>
+  <text x="98" y="63" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#516072">tests/auth_guard.rs · constant-time</text>
+  <text x="520" y="63" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#0E9F8E">SEALED</text>
+
+  <line x1="16" y1="80" x2="520" y2="80" stroke="rgba(22,41,61,0.09)" stroke-width="1"/>
+  <!-- Row 2 -->
+  <rect x="16" y="90" width="22" height="22" rx="6" fill="url(#bl-seal-dot)"/>
+  <path d="M22,101 L25.5,104.5 L32,97" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="105" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#121B26">AC-2</text>
+  <text x="98" y="105" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#516072">gate: build, lint, test, sast</text>
+  <text x="520" y="105" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#0E9F8E">exit 0</text>
+
+  <line x1="16" y1="122" x2="520" y2="122" stroke="rgba(22,41,61,0.09)" stroke-width="1"/>
+  <!-- Row 3 -->
+  <rect x="16" y="131" width="22" height="20" rx="5" fill="rgba(217,70,239,0.14)" stroke="#D946EF" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+  <text x="48" y="145" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#121B26">AC-3</text>
+  <text x="98" y="145" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#86198F">reviewer: VETO → rework 1/2</text>
+  <text x="520" y="145" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="#D946EF">LOCKED</text>
+</g>
+
+<!-- Integration Pills -->
+<g transform="translate(72,562)">
+  <rect x="0" y="0" width="118" height="32" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(22,41,61,0.16)" stroke-width="1.15"/>
+<text x="59" y="20" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="500" fill="#121B26">Claude Code</text>
+  <rect x="128" y="0" width="104" height="32" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(22,41,61,0.16)" stroke-width="1.15"/>
+<text x="180" y="20" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="500" fill="#121B26">Codex CLI</text>
+  <rect x="242" y="0" width="114" height="32" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(22,41,61,0.16)" stroke-width="1.15"/>
+<text x="299" y="20" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="500" fill="#121B26">Antigravity</text>
+  <rect x="366" y="0" width="132" height="32" rx="16" fill="rgba(255,255,255,0.78)" stroke="rgba(22,41,61,0.16)" stroke-width="1.15"/>
+<text x="432" y="20" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" font-weight="500" fill="#121B26">Rust · 1.8 MB</text>
+</g>
+
+<!-- Right Column: Dark Agentic OS Radial Organigram Card -->
+<g transform="translate(668,72)" filter="url(#bl-shadow)">
+  <rect width="540" height="496" rx="18" fill="#131822" stroke="rgba(255,255,255,0.11)" stroke-width="1.25"/>
+  <!-- Window chrome -->
+  <rect x="0" y="0" width="540" height="40" rx="18" fill="rgba(255,255,255,0.035)"/>
+  <rect x="0" y="22" width="540" height="18" fill="rgba(255,255,255,0.035)"/>
+  <line x1="0" y1="40" x2="540" y2="40" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <circle cx="20" cy="20" r="5" fill="#FF5F56" fill-opacity="0.85"/>
+  <circle cx="36" cy="20" r="5" fill="#FFBD2E" fill-opacity="0.85"/>
+  <circle cx="52" cy="20" r="5" fill="#27C93F" fill-opacity="0.85"/>
+  <text x="270" y="24" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#9BA6B7">kakuin://office · tier: high · maker ≠ checker</text>
+
+  <!-- Subtle dot grid inside OS window -->
+  <rect x="1" y="41" width="538" height="415" fill="none" stroke="none"/>
+
+  <!-- Soft radial glow behind hub -->
+  <circle cx="269" cy="262" r="96" fill="#D8412F" fill-opacity="0.14"/>
+  <!-- Enso brush orbit ring -->
+  <circle cx="269" cy="262" r="74" fill="none" stroke="#FBF7F2" stroke-opacity="0.16" stroke-width="2.2" stroke-dasharray="190 22 90 18"/>
+
+  <!-- Bezier links + animated signal dots -->
+  <path d="M 269 262 Q 185 170 102 120" fill="none" stroke="#0E9F8E" stroke-opacity="0.82" stroke-width="1.4"/>
+    <path d="M 269 262 Q 269 175 269 92" fill="none" stroke="#0E9F8E" stroke-opacity="0.82" stroke-width="1.4"/>
+    <path d="M 269 262 Q 353 170 436 120" fill="none" stroke="#F2B705" stroke-opacity="0.82" stroke-width="2.1" stroke-dasharray="6 5"/><circle r="3.4" fill="#F2B705"><animateMotion dur="2.1s" repeatCount="indefinite" path="M 269 262 Q 353 170 436 120"/></circle>
+    <path d="M 269 262 Q 358 262 446 262" fill="none" stroke="#F2B705" stroke-opacity="0.82" stroke-width="2.1" stroke-dasharray="6 5"/><circle r="3.4" fill="#F2B705"><animateMotion dur="2.1s" repeatCount="indefinite" path="M 269 262 Q 358 262 446 262"/></circle>
+    <path d="M 269 262 Q 353 354 436 404" fill="none" stroke="rgba(148,163,184,0.28)" stroke-opacity="0.45" stroke-width="1.4"/>
+    <path d="M 269 262 Q 269 345 269 430" fill="none" stroke="#0E9F8E" stroke-opacity="0.82" stroke-width="1.4"/>
+    <path d="M 269 262 Q 185 354 102 404" fill="none" stroke="#D946EF" stroke-opacity="0.82" stroke-width="2.1" stroke-dasharray="4 4"/><circle r="3.4" fill="#D946EF"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 269 262 Q 185 354 102 404"/></circle>
+    <path d="M 269 262 Q 180 262 92 262" fill="none" stroke="#0E9F8E" stroke-opacity="0.82" stroke-width="1.4"/>
+
+  <!-- Central Main Agent Hub -->
+  <g transform="translate(221, 214)">
+    <circle cx="48" cy="48" r="46" fill="#0B0F17" stroke="#D8412F" stroke-width="2.2"/>
+    <rect x="33" y="18" width="30" height="30" rx="7" fill="url(#bl-seal-dot)"/>
+    <text x="48" y="39" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">印</text>
+    <text x="48" y="64" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#F4F0E7">MAIN</text>
+    <text x="48" y="77" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8" fill="#9BA6B7">wave 2 · 1/2</text>
+  </g>
+
+  <!-- 8 Orbiting Sub-Agent Nodes -->
+  <g transform="translate(36, 98)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <circle cx="15" cy="17" r="4" fill="#0E9F8E"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">requirements</text>
+      <rect x="25" y="27" width="42" height="12" rx="4" fill="rgba(14,159,142,0.18)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#6EE7B7">DONE</text>
+    </g>
+    <g transform="translate(203, 70)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <circle cx="15" cy="17" r="4" fill="#0E9F8E"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">architect</text>
+      <rect x="25" y="27" width="42" height="12" rx="4" fill="rgba(14,159,142,0.18)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#6EE7B7">DONE</text>
+    </g>
+    <g transform="translate(370, 98)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="#F2B705" stroke-width="1.5"/>
+      <circle cx="15" cy="17" r="4" fill="#F2B705"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">test-engineer</text>
+      <rect x="25" y="27" width="42" height="12" rx="4" fill="rgba(242,183,5,0.16)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#FCD34D">RUN</text>
+    </g>
+    <g transform="translate(380, 240)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="#F2B705" stroke-width="1.5"/>
+      <circle cx="15" cy="17" r="4" fill="#F2B705"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">implementer</text>
+      <rect x="25" y="27" width="42" height="12" rx="4" fill="rgba(242,183,5,0.16)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#FCD34D">RUN</text>
+    </g>
+    <g transform="translate(370, 382)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <circle cx="15" cy="17" r="4" fill="#5B6577"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">sre-release</text>
+      <rect x="25" y="27" width="74" height="12" rx="4" fill="rgba(255,255,255,0.06)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#8F9AAB">QUEUE · VETO</text>
+    </g>
+    <g transform="translate(203, 408)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <circle cx="15" cy="17" r="4" fill="#0E9F8E"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">verifier</text>
+      <rect x="25" y="27" width="42" height="12" rx="4" fill="rgba(14,159,142,0.18)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#6EE7B7">PASS</text>
+    </g>
+    <g transform="translate(36, 382)">
+      <rect width="132" height="44" rx="10" fill="#201326" stroke="#D946EF" stroke-width="1.5"/>
+      <circle cx="15" cy="17" r="4" fill="#D946EF"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">reviewer</text>
+      <rect x="25" y="27" width="78" height="12" rx="4" fill="rgba(217,70,239,0.22)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#F5B6FF">LOCK · EXIT 2</text>
+    </g>
+    <g transform="translate(26, 240)">
+      <rect width="132" height="44" rx="10" fill="#0D121B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <circle cx="15" cy="17" r="4" fill="#0E9F8E"/>
+      <text x="25" y="21" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#F4F0E7">security</text>
+      <rect x="25" y="27" width="74" height="12" rx="4" fill="rgba(14,159,142,0.18)"/>
+      <text x="30" y="36" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="8.2" font-weight="600" fill="#6EE7B7">PASS · VETO</text>
+    </g>
+
+  <!-- OS Card Footer -->
+  <line x1="0" y1="458" x2="540" y2="458" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="20" y="481" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#8F9AAB">⌥ .team/runs/live · hooks ≈1.5 ms</text>
+  <text x="520" y="481" text-anchor="end" font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#6EE7B7">● evidence over claims</text>
+</g>
+</svg>

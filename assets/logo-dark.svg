@@ -1,2 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="400" height="100" role="img" aria-label="Kakuin"><g transform="translate(10,13) scale(1.15)"><rect x="2" y="2" width="60" height="60" rx="7" fill="#D8412F"/><rect x="6.5" y="6.5" width="51" height="51" rx="4" fill="none" stroke="#FBF7F2" stroke-width="1.4" opacity=".55"/><g transform="translate(13.5,12.5) scale(.62)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24,56H8V8H56V56H40" stroke="#FBF7F2" stroke-width="7"/><path d="M40,56V40" stroke="#FBF7F2" stroke-width="4"/><path d="M24,56A16,16 0 0 1 40,40" stroke="#FBF7F2" stroke-width="3.2" stroke-dasharray="1 5"/><circle cx="27" cy="26" r="9.5" fill="#FBF7F2" stroke="none"/><path d="M22.4,26.2L25.8,29.6L31.8,22.6" stroke="#D8412F" stroke-width="3.2"/></g></g><g transform="translate(108,21) scale(1.45)"><g fill="none" stroke="#E8EEF3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2,0)"><path d="M0,0V40"/><path d="M21,14L1,29"/><path d="M7,24L22,40"/></g><g transform="translate(36,0)"><path d="M26,27A13,13 0 1 0 0,27A13,13 0 1 0 26,27"/><path d="M26,14V40"/></g><g transform="translate(74,0)"><path d="M0,0V40"/><path d="M21,14L1,29"/><path d="M7,24L22,40"/></g><g transform="translate(108,0)"><path d="M0,14V28A11,12 0 0 0 22,28"/><path d="M22,14V40"/></g><g transform="translate(142,0)"><path d="M0,14V40"/><rect x="-3.6" y="-0.6" width="7.2" height="7.2" rx="1.3" fill="#D8412F" stroke="none"/></g><g transform="translate(154,0)"><path d="M0,14V40"/><path d="M0,28A11,14 0 0 1 22,28V40"/></g></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 104" width="352" height="104" role="img" aria-label="Kakuin">
+<defs>
+<linearGradient id="ld-seal" x1="12" y1="0" x2="52" y2="64" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="#F15A42"/>
+  <stop offset="52%" stop-color="#D8412F"/>
+  <stop offset="100%" stop-color="#A82417"/>
+</linearGradient>
+<linearGradient id="ld-rim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
+  <stop offset="35%" stop-color="rgba(255,255,255,0)"/>
+  <stop offset="100%" stop-color="rgba(0,0,0,0.28)"/>
+</linearGradient>
+<radialGradient id="ld-glow" cx="50%" cy="18%" r="70%">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="ld-seal-dot" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#FF684F"/>
+  <stop offset="100%" stop-color="#D8412F"/>
+</linearGradient>
+</defs>
+<g transform="translate(10,13) scale(1.22)">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ld-seal)"/>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ld-glow)"/>
+<rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="url(#ld-rim)" stroke-width="1.5"/>
+<rect x="7" y="7" width="50" height="50" rx="9.5" fill="none" stroke="#FBF7F2" stroke-opacity="0.26" stroke-width="1.25"/>
+<g transform="translate(13.5,13.5) scale(0.578)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Subtle recessed carved shadow for crisp depth -->
+  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#7A180F" stroke-opacity="0.38" stroke-width="8.6" transform="translate(0,1.6)"/>
+  <!-- Architectural room walls with open bottom gate threshold -->
+  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#FBF7F2" stroke-width="8"/>
+  <!-- Door swing wedge (clean solid translucent arc, sharp at 16px) -->
+  <path d="M42,56 L42,36 A20,20 0 0 0 22,56 Z" fill="#FBF7F2" fill-opacity="0.22" stroke="none"/>
+  <path d="M22,56 A20,20 0 0 1 42,36" stroke="#FBF7F2" stroke-opacity="0.62" stroke-width="3.2"/>
+  <!-- Open hinged door leaf -->
+  <path d="M42,56 V36" stroke="#FBF7F2" stroke-width="5.2"/>
+  <!-- Confident evidence checkmark carved inside room (clear gap above door arc) -->
+  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#7A180F" stroke-opacity="0.4" stroke-width="7.6" transform="translate(0,1.6)"/>
+  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#FFFFFF" stroke-width="7.0"/>
+</g>
+</g>
+<g transform="translate(106,21) scale(1.21)">
+  <g fill="#F4F0E7">
+  <!-- k -->
+  <path d="M0 0H7.8V26.2L19.4 14H28.8L16.3 26.8L29.6 46H20.3L10.8 31.8L7.8 34.9V46H0V0Z"/>
+  <!-- a (geometric single-story bowl + stem, evenodd counter) -->
+  <path fill-rule="evenodd" d="M62.8 14H55.2V17.4C52.9 14.9 49.4 13.3 45.2 13.3C36.6 13.3 30.2 20.1 30.2 30C30.2 39.9 36.6 46.7 45.2 46.7C49.5 46.7 53 45.1 55.2 42.6V46H62.8V14ZM46.6 20.2C51.8 20.2 55.4 24.1 55.4 30C55.4 35.9 51.8 39.8 46.6 39.8C41.4 39.8 38.0 35.9 38.0 30C38.0 24.1 41.4 20.2 46.6 20.2Z"/>
+  <!-- k -->
+  <path d="M70.6 0H78.4V26.2L90.0 14H99.4L86.9 26.8L100.2 46H90.9L81.4 31.8L78.4 34.9V46H70.6V0Z"/>
+  <!-- u -->
+  <path d="M103.6 14H111.4V31.6C111.4 36.8 114.2 39.8 119.0 39.8C123.7 39.8 126.9 36.5 126.9 31.2V14H134.7V46H127.1V41.9C124.8 45.0 121.3 46.7 116.7 46.7C108.9 46.7 103.6 41.5 103.6 32.8V14Z"/>
+  <!-- i stem -->
+  <rect x="142.8" y="14" width="7.8" height="32" rx="1"/>
+  <!-- n -->
+  <path d="M158.8 14H166.4V18.1C168.7 15.0 172.2 13.3 176.8 13.3C184.6 13.3 189.9 18.5 189.9 27.2V46H182.1V28.4C182.1 23.2 179.3 20.2 174.5 20.2C169.8 20.2 166.6 23.5 166.6 28.8V46H158.8V14Z"/>
+</g>
+<!-- Cinnabar chamfered square seal dot above i (crisp bright vermilion) -->
+<rect x="142.3" y="0.6" width="8.8" height="8.8" rx="2.4" fill="url(#ld-seal-dot)"/>
+</g>
+</svg>

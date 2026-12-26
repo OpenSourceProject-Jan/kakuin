@@ -2,4 +2,4 @@
 :HL["https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=DotGothic16&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"xY6qnjk0IuP2Af1RrxjK-","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"w3Ebf0SRE53HyCklCTBXS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

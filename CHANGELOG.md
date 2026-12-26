@@ -13,6 +13,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Added
 
+- **Brand identity redesign (`assets/`, `scripts/make_assets.mjs`, `site/app/icon.svg`)**: replaced thin single-stroke lettering with a filled geometric grotesque wordmark, upgraded the Kakuin seal mark to a dimensional cinnabar squircle (`mark-512.png` ready for GitHub org avatar), added dark/light showcase banners (`banner.svg`, `banner-dark.svg`, `social-preview.png`), and wired dark/light `<picture>` tags in `README.md`.
 - **Husky v9 git guardrails** (`package.json`, `.husky/`, `commitlint.config.cjs`, `.lintstagedrc.json`, `.prettierrc`, `scripts/check-branch-name.mjs`): automated `pre-commit` (branch naming check, `lint-staged` Prettier/`cargo fmt`, conditional `site/` typecheck), `commit-msg` (Conventional Commits via `commitlint`), and `pre-push` (`cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, `site/` typecheck).
 - **Two-way loopback UI API** (`src/server.rs`, `src/engine.rs`): added CSRF-guarded (`X-Kakuin-UI: 1` + loopback `Origin`) `POST /api/runs`, `POST /api/gate` (with concurrency lock), `POST /api/trace`, and `POST /api/message` (writes to `.team/events.ndjson` and `INBOX.md`), plus `spec`, `trace`, `project_cmds` fields in `GET /api/state`.
 - Integration test `ui_server_interactive_post_endpoints_and_csrf_guard` and `/office/` + `/hero/sunset.jpg` (`image/jpeg`) assertions in `tests/cli.rs`.

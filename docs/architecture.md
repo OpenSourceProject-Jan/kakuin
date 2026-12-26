@@ -1,8 +1,9 @@
 # Architecture
+
 ```
 .github/              CI/release workflows, templates, and community health files
 data/                 single source of truth: config, roles, templates, schemas, skills, main_agent.md
-scripts/              repository utility scripts (e.g. make_assets.py)
+scripts/              repository utility scripts (make_assets.mjs, check-branch-name.mjs)
 src/main.rs           CLI dispatch (hand-rolled argument parsing, no framework)
 src/init.rs           `init` / `doctor`: generate per-tool files (claude / codex / antigravity / generic)
 src/engine.rs         tiers & plan, deterministic gates, AC tracing, JEV heuristic
@@ -16,6 +17,7 @@ legacy/python/        frozen v0.1 reference; still has the headless orchestrator
 <project>/.team/      config, roles, templates, schemas, project.json, runs/, events.ndjson
 <project>/.claude/ .agents/ .codex/ AGENTS.md CLAUDE.md   native files per tool
 ```
+
 **Division of labour:** JEV decides finite choices; the host LLM writes specs, plans and does the role work; deterministic code (`gate`, `trace`) decides pass/fail. Inside an IDE the skills drive the flow and call `kakuin`.
 
 **Why Rust + Next.js:** the hook runs on every tool call, so start-up time and a single dependency-free binary matter (see the README numbers); the UI is an interactive web workbench with a live WebGL/GLSL hero, where the React/TypeScript ecosystem and a typed build are the better tool. The two meet only through JSON endpoints (`/api/state`, `/api/events`, and CSRF-guarded POST routes), and `site/out` can also be hosted standalone on Cloudflare Workers Static Assets.

@@ -7,7 +7,7 @@ Thanks for helping! Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 You need Rust 1.75+ and, only if you touch the UI, Node 22+.
 
 ```bash
-git clone https://github.com/OWNER/kakuin && cd kakuin
+git clone https://github.com/OpenSourceProject-Jan/kakuin && cd kakuin
 make test        # cargo test: integration tests on the real binary, no model or network needed
 make lint        # cargo fmt --check, clippy -D warnings, site typecheck
 make build       # builds site/out (Next.js) then the release binary with the UI embedded

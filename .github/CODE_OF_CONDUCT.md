@@ -4,4 +4,4 @@ This project adopts the [Contributor Covenant, version 2.1](https://www.contribu
 
 In short: be respectful, critique ideas and code rather than people, and keep discussion technical and inclusive. Harassment of any kind is not tolerated.
 
-**Reporting:** contact the maintainers at `conduct@OWNER.example` (replace before publishing) or privately through a GitHub security advisory. Reports are handled confidentially.
+**Reporting:** contact the maintainers privately through a GitHub security advisory on OpenSourceProject-Jan/kakuin. Reports are handled confidentially.

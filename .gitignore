@@ -1,0 +1,19 @@
+target/
+site/node_modules/
+site/.next/
+site/next-env.d.ts
+site/*.tsbuildinfo
+__pycache__/
+*.pyc
+.ruff_cache/
+.venv/
+dist/
+.team/runs/
+.team/events.ndjson
+.team/last-gate.json
+.team/.hook_state.json
+.team/.gate-*.log
+.env
+.env.*
+!.env.example
+# site/out (UI đã build) được COMMIT có chủ đích: nó được nhúng vào binary bằng build.rs.

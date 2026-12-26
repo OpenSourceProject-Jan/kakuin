@@ -1,0 +1,14 @@
+.git
+.gitignore
+target/
+site/node_modules/
+site/.next/
+site/out/
+site/next-env.d.ts
+site/*.tsbuildinfo
+legacy/
+.team/runs/
+.team/events.ndjson
+.team/last-gate.json
+.team/.hook_state.json
+.team/.gate-*.log

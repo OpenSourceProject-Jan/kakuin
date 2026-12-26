@@ -1,0 +1,16 @@
+{
+  "_note": "Câu hỏi có kiểu cho lớp JEV. Mỗi câu có danh sách lựa chọn hữu hạn. Nếu độ tin cậy thấp (xem backend.json > jev), chuyển cho LLM quyết.",
+  "classify": [
+    {"id": "task.type", "question": "Requirement này thuộc loại nào?",
+     "options": ["feature", "bugfix", "refactor", "infra", "investigate"]},
+    {"id": "risk.tier", "question": "Có chạm auth, tiền, dữ liệu cá nhân, hạ tầng production hoặc public API không? Chọn mức rủi ro.",
+     "options": ["low", "standard", "high"]}
+  ],
+  "ambiguity": [
+    {"id": "goal",        "question": "Mục tiêu / vấn đề cần giải quyết đã rõ chưa?", "options": ["đủ", "thiếu", "mâu thuẫn"]},
+    {"id": "scope",       "question": "Phạm vi (làm gì, KHÔNG làm gì) đã rõ chưa?", "options": ["đủ", "thiếu", "mâu thuẫn"]},
+    {"id": "acceptance",  "question": "Tiêu chí nghiệm thu đã đo được chưa?", "options": ["đủ", "thiếu", "mâu thuẫn"]},
+    {"id": "constraints", "question": "Ràng buộc phi chức năng (hiệu năng, bảo mật, tương thích) đã nêu chưa?", "options": ["đủ", "thiếu", "mâu thuẫn"]},
+    {"id": "integration", "question": "Dữ liệu / hệ thống tích hợp liên quan đã rõ chưa?", "options": ["đủ", "thiếu", "mâu thuẫn"]}
+  ]
+}

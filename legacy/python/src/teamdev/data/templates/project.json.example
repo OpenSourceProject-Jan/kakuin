@@ -1,0 +1,11 @@
+{
+  "_note": "Copy thành <project>/.team/project.json. Mỗi check là MỘT lệnh shell chạy trong thư mục project; exit code 0 = pass. Ngưỡng đặt trong chính lệnh. Check chưa cấu hình sẽ bị tính là 'chưa kiểm chứng' và chặn gate.",
+  "commands": {
+    "build":    "npm run build",
+    "lint":     "npm run lint",
+    "test":     "npm test",
+    "coverage": "npm test -- --coverage --coverageThreshold='{\"global\":{\"branches\":90}}'",
+    "sast":     "semgrep --config auto --error --severity ERROR .",
+    "sca":      "trivy fs --exit-code 1 --severity HIGH,CRITICAL ."
+  }
+}

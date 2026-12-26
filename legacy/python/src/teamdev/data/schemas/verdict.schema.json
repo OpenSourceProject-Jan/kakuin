@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verdict - khối JSON cuối cùng mà MỌI role phải in ra",
+  "type": "object",
+  "required": ["role", "task_id", "status", "summary"],
+  "properties": {
+    "role": {"type": "string"},
+    "task_id": {"type": "string"},
+    "status": {"enum": ["pass", "fail", "veto", "needs_info"]},
+    "summary": {"type": "string"},
+    "artifacts": {"type": "array", "items": {"type": "string"}},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ac", "type", "ref"],
+        "properties": {
+          "ac": {"type": "string", "pattern": "^AC-[0-9]+$"},
+          "type": {"enum": ["test", "log", "review", "doc"]},
+          "ref": {"type": "string"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "detail"],
+        "properties": {
+          "severity": {"enum": ["blocker", "major", "nit"]},
+          "where": {"type": "string"},
+          "detail": {"type": "string"},
+          "route_to": {"type": "string"}
+        }
+      }
+    },
+    "assumptions": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -25,7 +25,7 @@ jobs:
           mkdir out && cp target/${{ matrix.target }}/release/kakuin${{ matrix.ext }} out/
           cd out && (tar czf ../kakuin-${{ matrix.target }}.tar.gz kakuin${{ matrix.ext }} || true)
           [ "${{ matrix.ext }}" = ".exe" ] && 7z a ../kakuin-${{ matrix.target }}.zip kakuin.exe || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: "kakuin-${{ matrix.target }}", path: "kakuin-${{ matrix.target }}.*"}
   release:
     needs: build

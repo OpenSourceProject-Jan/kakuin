@@ -1,0 +1,10 @@
+{
+  "_note": "Kiểm tra xác định (deterministic): lệnh cụ thể nằm ở <project>/.team/project.json; exit code quyết định pass/fail. Ngưỡng (coverage, mutation...) đặt trong chính lệnh, ví dụ: pytest --cov-fail-under=90.",
+  "tiers": {
+    "low":      {"checks": ["build", "test"]},
+    "standard": {"checks": ["build", "lint", "test", "coverage"]},
+    "high":     {"checks": ["build", "lint", "test", "coverage", "sast", "sca"]}
+  },
+  "trace": {"require_evidence_per_ac": true, "evidence_types": ["test", "log"]},
+  "max_rework": 2
+}

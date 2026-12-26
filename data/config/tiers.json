@@ -1,0 +1,27 @@
+{
+  "_note": "Kế hoạch mặc định (DAG) theo mức rủi ro. Main Agent có thể đề xuất kế hoạch khác, nhưng phải qua kiểm tra hợp lệ; sai thì quay về kế hoạch này.",
+  "tiers": {
+    "low": [
+      {"id": "T1", "role": "implementer", "mode": "small-change", "depends_on": []},
+      {"id": "T2", "role": "verifier",    "mode": "verify",       "depends_on": ["T1"]}
+    ],
+    "standard": [
+      {"id": "T1", "role": "architect",     "mode": "light-design", "depends_on": []},
+      {"id": "T2", "role": "implementer",   "mode": "build",        "depends_on": ["T1"]},
+      {"id": "T3", "role": "test-engineer", "mode": "from-spec",    "depends_on": ["T1"]},
+      {"id": "T4", "role": "verifier",      "mode": "verify",       "depends_on": ["T2", "T3"]},
+      {"id": "T5", "role": "reviewer",      "mode": "code-review",  "depends_on": ["T4"]}
+    ],
+    "high": [
+      {"id": "T1", "role": "architect",     "mode": "full-design",   "depends_on": []},
+      {"id": "T2", "role": "security",      "mode": "design-review", "depends_on": ["T1"]},
+      {"id": "T3", "role": "sre-release",   "mode": "design-review", "depends_on": ["T1"]},
+      {"id": "T4", "role": "implementer",   "mode": "build",         "depends_on": ["T2", "T3"]},
+      {"id": "T5", "role": "test-engineer", "mode": "from-spec",     "depends_on": ["T2", "T3"]},
+      {"id": "T6", "role": "verifier",      "mode": "verify",        "depends_on": ["T4", "T5"]},
+      {"id": "T7", "role": "security",      "mode": "verify",        "depends_on": ["T6"]},
+      {"id": "T8", "role": "reviewer",      "mode": "code-review",   "depends_on": ["T6", "T7"]},
+      {"id": "T9", "role": "sre-release",   "mode": "prr",           "depends_on": ["T8"]}
+    ]
+  }
+}

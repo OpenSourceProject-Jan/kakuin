@@ -1,0 +1,17 @@
+{
+  "_note": "backend: mock (chạy thử, không gọi model) | cli (gọi CLI agent của bạn). Điền models và command cho đúng CLI bạn dùng.",
+  "backend": "mock",
+  "timeout_seconds": 900,
+  "cli": {
+    "command": ["YOUR_AGENT_CLI", "-p", "{prompt}", "--model", "{model}"],
+    "stdin": false,
+    "models": {"pro": "REPLACE_ME", "flash": "REPLACE_ME", "flash_lite": "REPLACE_ME"}
+  },
+  "jev": {
+    "provider": "heuristic",
+    "endpoint_env": "JEV_ENDPOINT",
+    "api_key_env": "JEV_API_KEY",
+    "threshold": 0.7,
+    "min_margin": 0.15
+  }
+}

@@ -1,41 +1,102 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kakuin">
 <defs>
-<linearGradient id="mk-seal" x1="12" y1="0" x2="52" y2="64" gradientUnits="userSpaceOnUse">
-  <stop offset="0%" stop-color="#F15A42"/>
-  <stop offset="52%" stop-color="#D8412F"/>
-  <stop offset="100%" stop-color="#A82417"/>
+<linearGradient id="mk-obs" x1="16" y1="0" x2="48" y2="64" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="#232B3D"/>
+  <stop offset="48%" stop-color="#11151E"/>
+  <stop offset="100%" stop-color="#07090E"/>
 </linearGradient>
 <linearGradient id="mk-rim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
-  <stop offset="0%" stop-color="rgba(255,255,255,0.32)"/>
-  <stop offset="35%" stop-color="rgba(255,255,255,0)"/>
-  <stop offset="100%" stop-color="rgba(0,0,0,0.20)"/>
+  <stop offset="0%" stop-color="rgba(255,255,255,0.24)"/>
+  <stop offset="38%" stop-color="rgba(255,255,255,0)"/>
+  <stop offset="100%" stop-color="rgba(0,0,0,0.36)"/>
 </linearGradient>
-<radialGradient id="mk-glow" cx="50%" cy="18%" r="70%">
-  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
-  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+<radialGradient id="mk-portal" cx="50%" cy="68%" r="44%">
+  <stop offset="0%" stop-color="#F2C230" stop-opacity="0.34"/>
+  <stop offset="42%" stop-color="#2DD4BF" stop-opacity="0.22"/>
+  <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="mk-topglow" cx="50%" cy="16%" r="58%">
+  <stop offset="0%" stop-color="#F6674C" stop-opacity="0.18"/>
+  <stop offset="100%" stop-color="#F6674C" stop-opacity="0"/>
 </radialGradient>
 <linearGradient id="mk-seal-dot" x1="0" y1="0" x2="1" y2="1">
   <stop offset="0%" stop-color="#FF684F"/>
-  <stop offset="100%" stop-color="#D8412F"/>
+  <stop offset="100%" stop-color="#C93020"/>
 </linearGradient>
 </defs>
-<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-seal)"/>
-<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-glow)"/>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-obs)"/>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-portal)"/>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-topglow)"/>
 <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="url(#mk-rim)" stroke-width="1.5"/>
-<rect x="7" y="7" width="50" height="50" rx="9.5" fill="none" stroke="#FBF7F2" stroke-opacity="0.22" stroke-width="1.25"/>
-<g transform="translate(13.5,13.5) scale(0.578)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- Subtle recessed carved shadow for crisp depth -->
-  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#7A180F" stroke-opacity="0.38" stroke-width="8.6" transform="translate(0,1.6)"/>
-  <!-- Architectural room walls with open bottom gate threshold -->
-  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#FBF7F2" stroke-width="8"/>
-  <!-- Door swing wedge (clean solid translucent arc, sharp at 16px) -->
-  <path d="M42,56 L42,36 A20,20 0 0 0 22,56 Z" fill="#FBF7F2" fill-opacity="0.22" stroke="none"/>
-  <path d="M22,56 A20,20 0 0 1 42,36" stroke="#FBF7F2" stroke-opacity="0.62" stroke-width="3.2"/>
-  <!-- Open hinged door leaf -->
-  <path d="M42,56 V36" stroke="#FBF7F2" stroke-width="5.2"/>
-  <!-- Confident evidence checkmark carved inside room (clear gap above door arc) -->
-  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#7A180F" stroke-opacity="0.4" stroke-width="7.6" transform="translate(0,1.6)"/>
-  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#FFFFFF" stroke-width="7.0"/>
+<g shape-rendering="crispEdges">
+  <rect x="10" y="8" width="44" height="2" fill="#F36A50" fill-opacity="0.88"/>
+  <rect x="10" y="54" width="44" height="2" fill="#8F1E14" fill-opacity="0.88"/>
+  <rect x="8" y="10" width="2" height="44" fill="#D8412F" fill-opacity="0.78"/>
+  <rect x="54" y="10" width="2" height="44" fill="#D8412F" fill-opacity="0.78"/>
+  <rect x="10" y="10" width="2" height="2" fill="#F36A50" fill-opacity="0.55"/>
+  <rect x="52" y="10" width="2" height="2" fill="#F36A50" fill-opacity="0.55"/>
+  <rect x="10" y="52" width="2" height="2" fill="#8F1E14" fill-opacity="0.55"/>
+  <rect x="52" y="52" width="2" height="2" fill="#8F1E14" fill-opacity="0.55"/>
+  <rect x="24" y="30" width="16" height="22" fill="#0B3A3B"/>
+  <rect x="26" y="32" width="12" height="20" fill="#0E5A58"/>
+  <rect x="26" y="36" width="12" height="16" fill="#0E8C7D"/>
+  <rect x="28" y="38" width="8" height="14" fill="#2DD4BF" fill-opacity="0.82"/>
+  <rect x="28" y="42" width="8" height="8" fill="#F2C230" fill-opacity="0.92"/>
+  <rect x="30" y="44" width="4" height="4" fill="#FFF4C7"/>
+  <rect x="26" y="34" width="2" height="2" fill="#2DD4BF" fill-opacity="0.5"/>
+  <rect x="36" y="34" width="2" height="2" fill="#2DD4BF" fill-opacity="0.5"/>
+  <rect x="28" y="32" width="2" height="2" fill="#2DD4BF" fill-opacity="0.35"/>
+  <rect x="34" y="32" width="2" height="2" fill="#2DD4BF" fill-opacity="0.35"/>
+  <rect x="12" y="52" width="40" height="2" fill="#1A202D"/>
+  <rect x="22" y="52" width="20" height="2" fill="#2DD4BF" fill-opacity="0.52"/>
+  <rect x="26" y="52" width="12" height="2" fill="#F2C230" fill-opacity="0.65"/>
+  <rect x="16" y="48" width="10" height="4" fill="#1E2533"/>
+  <rect x="16" y="48" width="10" height="2" fill="#354055"/>
+  <rect x="16" y="48" width="2" height="4" fill="#475569"/>
+  <rect x="24" y="48" width="2" height="4" fill="#0B0E15"/>
+  <rect x="38" y="48" width="10" height="4" fill="#1E2533"/>
+  <rect x="38" y="48" width="10" height="2" fill="#354055"/>
+  <rect x="38" y="48" width="2" height="4" fill="#475569"/>
+  <rect x="46" y="48" width="2" height="4" fill="#0B0E15"/>
+  <rect x="18" y="22" width="2" height="26" fill="#F6674C"/>
+  <rect x="20" y="22" width="2" height="26" fill="#DC422F"/>
+  <rect x="22" y="22" width="2" height="26" fill="#8F1E14"/>
+  <rect x="40" y="22" width="2" height="26" fill="#F6674C"/>
+  <rect x="42" y="22" width="2" height="26" fill="#DC422F"/>
+  <rect x="44" y="22" width="2" height="26" fill="#8F1E14"/>
+  <rect x="18" y="22" width="6" height="2" fill="#5E120B"/>
+  <rect x="40" y="22" width="6" height="2" fill="#5E120B"/>
+  <rect x="18" y="30" width="6" height="2" fill="#5E120B"/>
+  <rect x="40" y="30" width="6" height="2" fill="#5E120B"/>
+  <rect x="14" y="26" width="36" height="2" fill="#F6674C"/>
+  <rect x="14" y="28" width="36" height="2" fill="#DC422F"/>
+  <rect x="14" y="29" width="36" height="1" fill="#8F1E14"/>
+  <rect x="14" y="26" width="2" height="4" fill="#DC422F"/>
+  <rect x="14" y="26" width="2" height="2" fill="#F6674C"/>
+  <rect x="48" y="26" width="2" height="4" fill="#8F1E14"/>
+  <rect x="48" y="28" width="2" height="2" fill="#5E120B"/>
+  <rect x="16" y="26" width="2" height="4" fill="#151922"/>
+  <rect x="46" y="26" width="2" height="4" fill="#151922"/>
+  <rect x="28" y="22" width="8" height="8" fill="#0C1018"/>
+  <rect x="28" y="22" width="8" height="2" fill="#F2C230"/>
+  <rect x="28" y="28" width="8" height="2" fill="#C49514"/>
+  <rect x="28" y="24" width="2" height="4" fill="#F2C230"/>
+  <rect x="34" y="24" width="2" height="4" fill="#C49514"/>
+  <rect x="31" y="24" width="2" height="4" fill="#F6674C"/>
+  <rect x="10" y="14" width="2" height="4" fill="#F6EFE4"/>
+  <rect x="12" y="16" width="2" height="4" fill="#F6EFE4"/>
+  <rect x="52" y="14" width="2" height="4" fill="#F6EFE4"/>
+  <rect x="50" y="16" width="2" height="4" fill="#F6EFE4"/>
+  <rect x="12" y="14" width="2" height="2" fill="#354055"/>
+  <rect x="50" y="14" width="2" height="2" fill="#354055"/>
+  <rect x="14" y="16" width="36" height="2" fill="#2B3447"/>
+  <rect x="14" y="16" width="36" height="1" fill="#4C5A73"/>
+  <rect x="14" y="18" width="36" height="2" fill="#F6EFE4"/>
+  <rect x="12" y="20" width="40" height="2" fill="#DC422F"/>
+  <rect x="14" y="20" width="36" height="1" fill="#F6674C"/>
+  <rect x="12" y="21" width="40" height="1" fill="#8F1E14"/>
+  <rect x="10" y="18" width="2" height="2" fill="#DC422F"/>
+  <rect x="52" y="18" width="2" height="2" fill="#8F1E14"/>
 </g>
 </svg>

@@ -5,7 +5,7 @@
 
 ## Mark
 
-A dimensional cinnabar squircle seal (`rx="14"`) carved with an architectural room, an open swinging gate door with a crisp translucent swing arc, and a bold verification checkmark. Room = role, door = gate, check = evidence. The dot of the `i` in the filled geometric grotesque wordmark is a bright chamfered vermilion seal square. All paths are pure vector outlines (`<path fill="...">`), so they render identically on GitHub light and dark themes. The seal stays cinnabar on light and dark backgrounds.
+A bespoke **32×32 neo-pixel beveled Japanese Torii × Hanko** emblem (`shape-rendering="crispEdges"`, pure vector SVG) housed inside a dark obsidian squircle (`rx="14"`) with specular rim lighting, a pixel-chamfered cinnabar seal frame, an upturned Washi ivory `kasagi` ridge, a gold-framed `gakuzuka` tablet, obsidian stone plinths, and a glowing emerald-teal/gold open gate portal. Paired with a filled geometric grotesque `kakuin` wordmark (`<path fill="...">`), a bright chamfered vermilion seal dot above `i`, and a compact `角印` chop badge. Sharp from `16×16` favicon to `512×512` avatar across light and dark GitHub themes.
 
 | Token          | Hex       | Use                                                  |
 | -------------- | --------- | ---------------------------------------------------- |

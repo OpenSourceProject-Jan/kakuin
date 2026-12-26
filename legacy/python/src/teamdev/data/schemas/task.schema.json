@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kế hoạch task (DAG) do Main Agent đề xuất",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "role", "depends_on"],
+    "properties": {
+      "id": {"type": "string"},
+      "role": {"type": "string"},
+      "mode": {"type": "string"},
+      "goal": {"type": "string"},
+      "depends_on": {"type": "array", "items": {"type": "string"}},
+      "acs": {"type": "array", "items": {"type": "string", "pattern": "^AC-[0-9]+$"}}
+    }
+  }
+}

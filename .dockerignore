@@ -1,15 +1,52 @@
+# VCS, CI, and git hooks
 .git
 .gitignore
-target/
+.gitattributes
+.github
+.husky
+.pre-commit-config.yaml
+
+# Root docs, assets, scripts, and legacy reference (keep data/**/*.md!)
+/README.md
+/CHANGELOG.md
+/AGENTS.md
+/LICENSE
+docs/
+assets/
+scripts/
+.agents/
+legacy/
+
+# Root Node/Husky tooling
+/package.json
+/package-lock.json
 node_modules/
+commitlint.config.cjs
+.lintstagedrc.json
+.prettierrc
+.prettierignore
+Makefile
+
+# Docker configuration
+Dockerfile
+docker-compose*.yml
+compose*.yaml
+.dockerignore
+
+# Build artifacts and caches
+target/
 site/node_modules/
 site/.next/
 site/out/
 site/next-env.d.ts
 site/*.tsbuildinfo
-legacy/
-.team/runs/
-.team/events.ndjson
-.team/last-gate.json
-.team/.hook_state.json
-.team/.gate-*.log
+
+# Runtime state, IDE files, and local secrets
+.team/
+.vscode/
+.idea/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

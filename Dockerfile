@@ -1,23 +1,82 @@
-FROM node:22-bookworm-slim AS web-builder
+# syntax=docker/dockerfile:1.7
+
+ARG NODE_VERSION=22-bookworm-slim
+ARG RUST_VERSION=1.85-alpine3.21
+ARG ALPINE_VERSION=3.21
+
+# -----------------------------------------------------------------------------
+# Stage 1: Build embedded Next.js static workbench (site/out)
+# -----------------------------------------------------------------------------
+FROM node:${NODE_VERSION} AS web-builder
+ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app/site
+
 COPY site/package.json site/package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+
 COPY site/ ./
 RUN npm run typecheck && npm run build
 
-FROM rust:1-bookworm AS rust-builder
+# -----------------------------------------------------------------------------
+# Stage 2: Compile Rust CLI & embedded UI (static/musl on Alpine)
+# -----------------------------------------------------------------------------
+FROM rust:${RUST_VERSION} AS rust-builder
 WORKDIR /app
-COPY Cargo.toml Cargo.lock build.rs ./
+
+# Pre-compile Cargo dependencies so source changes reuse cached layers.
+COPY Cargo.toml Cargo.lock ./
+RUN mkdir -p src && printf 'fn main() {}\n' > src/main.rs
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    cargo build --release --locked \
+    && rm -rf src target/release/kakuin* target/release/deps/kakuin* target/release/.fingerprint/kakuin-*
+
+COPY build.rs ./
 COPY data/ ./data/
 COPY src/ ./src/
 COPY tests/ ./tests/
 COPY --from=web-builder /app/site/out ./site/out
-RUN cargo test --locked && cargo build --release --locked
 
-FROM debian:bookworm-slim AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
-COPY --from=rust-builder /app/target/release/kakuin /usr/local/bin/kakuin
+ARG RUN_TESTS=1
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    if [ "${RUN_TESTS}" = "1" ]; then cargo test --locked; fi \
+    && cargo build --release --locked
+
+# -----------------------------------------------------------------------------
+# Stage 3: Minimal hardened non-root runtime
+# -----------------------------------------------------------------------------
+FROM alpine:${ALPINE_VERSION} AS runtime
+
+ARG VERSION=0.2.0
+ARG VCS_REF=unknown
+ARG BUILD_DATE=unknown
+
+LABEL org.opencontainers.image.title="Kakuin" \
+      org.opencontainers.image.description="An AI engineering team that signs off only with evidence." \
+      org.opencontainers.image.url="https://github.com/OpenSourceProject-Jan/kakuin" \
+      org.opencontainers.image.source="https://github.com/OpenSourceProject-Jan/kakuin" \
+      org.opencontainers.image.documentation="https://github.com/OpenSourceProject-Jan/kakuin/tree/main/docs" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.created="${BUILD_DATE}"
+
+RUN apk add --no-cache ca-certificates \
+    && addgroup -g 10001 -S kakuin \
+    && adduser -u 10001 -S -G kakuin -h /workspace -s /bin/sh kakuin \
+    && mkdir -p /workspace \
+    && chown kakuin:kakuin /workspace
+
+COPY --from=rust-builder --chown=root:root --chmod=0555 /app/target/release/kakuin /usr/local/bin/kakuin
+
+USER kakuin:kakuin
 WORKDIR /workspace
 EXPOSE 8765
-ENTRYPOINT ["kakuin"]
+STOPSIGNAL SIGTERM
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8765/api/state || exit 1
+
+ENTRYPOINT ["/usr/local/bin/kakuin"]
 CMD ["ui", "--workdir", "/workspace", "--host", "0.0.0.0", "--port", "8765", "--no-open"]

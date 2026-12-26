@@ -1,14 +1,15 @@
 # Documentation index
 
 ## Project Overview & Meta
+
 - [English README](../README.md) — GitHub landing page
-- [Tiếng Việt README](README.vi.md) — tài liệu giới thiệu tiếng Việt
 - [Changelog](../CHANGELOG.md) — release history & unreleased changes
 - [Roadmap](ROADMAP.md) — planned milestones and ideas
 - [Third-party notices](THIRD_PARTY_NOTICES.md) — licenses & attributions
 - [AI Agent Guide (AGENTS.md)](../AGENTS.md) — contributor/agent coordination guide
 
 ## Guides & Reference
+
 - [Architecture](architecture.md) — module boundaries, embedded UI, and Rust + Next.js design
 - [CLI commands](commands.md) — every `kakuin` command, flag, and exit code
 - [Events & hooks](events.md) — `events.ndjson` schema, hook forwarder, and safe installer
@@ -20,6 +21,7 @@
 - [Releasing](releasing.md) — versioning, release checklist, and binary packaging
 
 ## Community & Governance (`.github/`)
+
 - [Contributing](../.github/CONTRIBUTING.md)
 - [Code of Conduct](../.github/CODE_OF_CONDUCT.md)
 - [Governance](../.github/GOVERNANCE.md)

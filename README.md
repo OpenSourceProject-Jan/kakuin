@@ -15,7 +15,7 @@ One tiny Rust binary: role-based sub-agents, deterministic gates and evidence tr
 ![Status: alpha](https://img.shields.io/badge/status-alpha-F2C230)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-16293D.svg)](.github/CONTRIBUTING.md)
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Web UI](#the-web-ui--workbench) · [Docs](#documentation) · [Roadmap](docs/ROADMAP.md) · [Tiếng Việt](docs/README.vi.md)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Web UI](#the-web-ui--workbench) · [Docs](#documentation) · [Roadmap](docs/ROADMAP.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
@@ -147,7 +147,7 @@ Full reference: [docs/commands.md](docs/commands.md).
 .github/          workflows, issue/PR templates, community health files (CONTRIBUTING, SECURITY, …)
 assets/           brand marks, banner SVG, social preview
 data/             single source of truth embedded in binary (roles, skills, gates, schemas, templates)
-docs/             all docs (README.md index, README.vi.md, ROADMAP.md, THIRD_PARTY_NOTICES.md, technical guides)
+docs/             all docs (README.md index, ROADMAP.md, THIRD_PARTY_NOTICES.md, technical guides)
 legacy/python/    frozen v0.1 Python reference (headless orchestrator not yet ported)
 scripts/          repo tooling (e.g. make_assets.mjs, check-branch-name.mjs)
 site/             Next.js 16 bilingual UI & workbench (embedded from site/out/ & Cloudflare-ready)

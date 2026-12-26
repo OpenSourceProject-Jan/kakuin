@@ -1,2 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kakuin"><rect x="2" y="2" width="60" height="60" rx="7" fill="#D8412F"/><rect x="6.5" y="6.5" width="51" height="51" rx="4" fill="none" stroke="#FBF7F2" stroke-width="1.4" opacity=".55"/><g transform="translate(13.5,12.5) scale(.62)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M24,56H8V8H56V56H40" stroke="#FBF7F2" stroke-width="7"/><path d="M40,56V40" stroke="#FBF7F2" stroke-width="4"/><path d="M24,56A16,16 0 0 1 40,40" stroke="#FBF7F2" stroke-width="3.2" stroke-dasharray="1 5"/><circle cx="27" cy="26" r="9.5" fill="#FBF7F2" stroke="none"/><path d="M22.4,26.2L25.8,29.6L31.8,22.6" stroke="#D8412F" stroke-width="3.2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kakuin">
+<defs>
+<linearGradient id="mk-seal" x1="12" y1="0" x2="52" y2="64" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="#F15A42"/>
+  <stop offset="52%" stop-color="#D8412F"/>
+  <stop offset="100%" stop-color="#A82417"/>
+</linearGradient>
+<linearGradient id="mk-rim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+  <stop offset="0%" stop-color="rgba(255,255,255,0.32)"/>
+  <stop offset="35%" stop-color="rgba(255,255,255,0)"/>
+  <stop offset="100%" stop-color="rgba(0,0,0,0.20)"/>
+</linearGradient>
+<radialGradient id="mk-glow" cx="50%" cy="18%" r="70%">
+  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="mk-seal-dot" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#FF684F"/>
+  <stop offset="100%" stop-color="#D8412F"/>
+</linearGradient>
+</defs>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-seal)"/>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="url(#mk-glow)"/>
+<rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="url(#mk-rim)" stroke-width="1.5"/>
+<rect x="7" y="7" width="50" height="50" rx="9.5" fill="none" stroke="#FBF7F2" stroke-opacity="0.22" stroke-width="1.25"/>
+<g transform="translate(13.5,13.5) scale(0.578)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Subtle recessed carved shadow for crisp depth -->
+  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#7A180F" stroke-opacity="0.38" stroke-width="8.6" transform="translate(0,1.6)"/>
+  <!-- Architectural room walls with open bottom gate threshold -->
+  <path d="M22,56 H8 V8 H56 V56 H42" stroke="#FBF7F2" stroke-width="8"/>
+  <!-- Door swing wedge (clean solid translucent arc, sharp at 16px) -->
+  <path d="M42,56 L42,36 A20,20 0 0 0 22,56 Z" fill="#FBF7F2" fill-opacity="0.22" stroke="none"/>
+  <path d="M22,56 A20,20 0 0 1 42,36" stroke="#FBF7F2" stroke-opacity="0.62" stroke-width="3.2"/>
+  <!-- Open hinged door leaf -->
+  <path d="M42,56 V36" stroke="#FBF7F2" stroke-width="5.2"/>
+  <!-- Confident evidence checkmark carved inside room (clear gap above door arc) -->
+  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#7A180F" stroke-opacity="0.4" stroke-width="7.6" transform="translate(0,1.6)"/>
+  <path d="M20.5,25.5 L27.8,32.8 L43.2,17" stroke="#FFFFFF" stroke-width="7.0"/>
+</g>
+</svg>

@@ -9,7 +9,7 @@ repository = "https://github.com/OWNER/kakuin"
 readme = "README.md"
 keywords = ["ai-agents", "claude-code", "codex", "antigravity", "cli"]
 categories = ["command-line-utilities", "development-tools"]
-exclude = ["legacy/", "site/node_modules/", "site/.next/", "assets/*.png"]
+exclude = ["legacy/", "node_modules/", "site/node_modules/", "site/.next/", "assets/*.png"]
 
 [dependencies]
 # Dải phiên bản giữ MSRV 1.75 (các bản mới hơn của indexmap/serde yêu cầu Cargo mới hơn).

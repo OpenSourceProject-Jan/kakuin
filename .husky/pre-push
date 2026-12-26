@@ -1,0 +1,7 @@
+export PATH="$HOME/.cargo/bin:$PATH"
+
+node scripts/check-branch-name.mjs --mode=push
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+npm --prefix site run typecheck

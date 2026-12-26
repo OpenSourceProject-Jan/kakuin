@@ -1,0 +1,19 @@
+{
+  "name": "kakuin-dev-hooks",
+  "private": true,
+  "description": "Git hooks (Husky), Conventional Commits (commitlint), and staged formatting guardrails for Kakuin",
+  "scripts": {
+    "prepare": "husky",
+    "check:branch": "node scripts/check-branch-name.mjs --mode=commit",
+    "check:branch:push": "node scripts/check-branch-name.mjs --mode=push",
+    "lint:staged": "lint-staged",
+    "typecheck": "npm --prefix site run typecheck"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3"
+  }
+}

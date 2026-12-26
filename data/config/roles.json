@@ -1,0 +1,21 @@
+{
+  "_note": "Model tier (pro|flash|flash_lite) được ánh xạ sang tên model thật trong config/backend.json.",
+  "roles": {
+    "requirements": {"model": "pro",   "veto": false, "prompt": "roles/requirements.md"},
+    "architect":    {"model": "pro",   "veto": false, "prompt": "roles/architect.md"},
+    "implementer":  {"model": "flash", "veto": false, "prompt": "roles/implementer.md"},
+    "test-engineer":{"model": "flash", "veto": false, "prompt": "roles/test-engineer.md"},
+    "verifier":     {"model": "flash", "veto": false, "prompt": "roles/verifier.md"},
+    "reviewer":     {"model": "pro",   "veto": true,  "prompt": "roles/reviewer.md"},
+    "security":     {"model": "pro",   "veto": true,  "prompt": "roles/security.md"},
+    "sre-release":  {"model": "flash", "veto": true,  "prompt": "roles/sre-release.md"}
+  },
+  "experimental": {
+    "red-team":      {"model": "pro",        "prompt": "roles/experimental/red-team.md"},
+    "privacy-audit": {"model": "flash_lite", "prompt": "roles/experimental/privacy-audit.md"},
+    "perf-chaos":    {"model": "flash",      "prompt": "roles/experimental/perf-chaos.md"},
+    "infrasec":      {"model": "flash",      "prompt": "roles/experimental/infrasec.md"},
+    "client-sdk":    {"model": "flash",      "prompt": "roles/experimental/client-sdk.md"},
+    "posix-qa":      {"model": "flash_lite", "prompt": "roles/experimental/posix-qa.md"}
+  }
+}

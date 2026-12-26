@@ -50,7 +50,9 @@ fn it(kind: K, rel: &str, content: String) -> Item {
 }
 
 fn render_skill(name: &str, claude: bool) -> String {
-    let mut t = data_str(&format!("skills/{}/SKILL.md", name)).replace("{{CLI}}", "kakuin");
+    let mut t = data_str(&format!("skills/{}/SKILL.md", name))
+        .replace("\r\n", "\n")
+        .replace("{{CLI}}", "kakuin");
     if claude {
         if let Some(i) = t.find("\n---\n") {
             t.insert_str(i, "\nuser-invocable: true");
@@ -415,11 +417,12 @@ pub fn cmd_init(root: &Path, ai: &str, force: bool, dry: bool, verbose: bool) ->
 }
 
 fn frontmatter_ok(text: &str, name: &str) -> bool {
-    text.starts_with("---\n")
-        && text
+    let norm = text.replace("\r\n", "\n");
+    norm.starts_with("---\n")
+        && norm
             .find("\n---")
             .map(|e| {
-                let fm = &text[4..e];
+                let fm = &norm[4..e];
                 fm.lines().any(|l| l.trim() == format!("name: {}", name))
                     && fm
                         .lines()

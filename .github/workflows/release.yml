@@ -1,23 +1,42 @@
 name: release
 on:
-  push: {tags: ["v*"]}
-permissions: {contents: read}
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
 jobs:
   build:
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, target: x86_64-unknown-linux-gnu, ext: ""}
-          - {os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, ext: ""}
-          - {os: macos-latest, target: aarch64-apple-darwin, ext: ""}
-          - {os: macos-latest, target: x86_64-apple-darwin, ext: ""}
-          - {os: windows-latest, target: x86_64-pc-windows-msvc, ext: ".exe"}
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            ext: ""
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            ext: ""
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            ext: ""
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
-        with: {targets: "${{ matrix.target }}"}
+        with:
+          targets: "${{ matrix.target }}"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.target }}
       - run: cargo test
       - run: cargo build --release --locked --target ${{ matrix.target }}
       - shell: bash
@@ -25,14 +44,22 @@ jobs:
           mkdir out && cp target/${{ matrix.target }}/release/kakuin${{ matrix.ext }} out/
           cd out && (tar czf ../kakuin-${{ matrix.target }}.tar.gz kakuin${{ matrix.ext }} || true)
           [ "${{ matrix.ext }}" = ".exe" ] && 7z a ../kakuin-${{ matrix.target }}.zip kakuin.exe || true
-      - uses: actions/upload-artifact@v4
-        with: {name: "kakuin-${{ matrix.target }}", path: "kakuin-${{ matrix.target }}.*"}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: "kakuin-${{ matrix.target }}"
+          path: "kakuin-${{ matrix.target }}.*"
   release:
     needs: build
     runs-on: ubuntu-latest
-    permissions: {contents: write}
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
-        with: {path: dist, merge-multiple: true}
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
-        with: {files: dist/*, generate_release_notes: true}
+        with:
+          files: dist/*
+          generate_release_notes: true

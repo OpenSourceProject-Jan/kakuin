@@ -1,5 +1,5 @@
 //! Lõi xác định: kế hoạch theo tier, gate (exit code), truy vết AC -> bằng chứng, JEV (heuristic).
-use crate::util::*;
+use crate::core::{security, util::*};
 use serde_json::{json, Value};
 use std::{
     fs,
@@ -143,7 +143,8 @@ pub fn cmd_plan(w: &Path, tier: &str, as_json: bool) -> i32 {
 }
 
 fn exec(w: &Path, name: &str, cmd: &str) -> Value {
-    let log = team(w).join(format!(".gate-{}.log", name));
+    let log_name = security::safe_ident(name, 32, "check");
+    let log = team(w).join(format!(".gate-{}.log", log_name));
     let _ = fs::create_dir_all(team(w));
     let f = match fs::File::create(&log) {
         Ok(f) => f,
@@ -211,7 +212,34 @@ pub fn eval_gate(w: &Path, tier: &str, allow_unverified: bool) -> Result<(i32, V
     if cfg(w, "config/gates.json")["tiers"][tier].is_null() {
         return Err(format!("Tier không hợp lệ: {} (low|standard|high)", tier));
     }
-    let res = run_checks(w, tier);
+    let mut res = run_checks(w, tier);
+    let scope_rules = crate::domain::scope::workspace_scope_rules(w, None);
+    if !scope_rules.allowed_paths.is_empty() || !scope_rules.forbidden_paths.is_empty() {
+        let changed = crate::domain::scope::git_changed_files(w);
+        let scope_eval = crate::domain::scope::evaluate_scope(
+            &changed,
+            &scope_rules.allowed_paths,
+            &scope_rules.forbidden_paths,
+        );
+        let ok = scope_eval["ok"].as_bool() == Some(true);
+        let vcount = scope_eval["violations"]
+            .as_array()
+            .map(|a| a.len())
+            .unwrap_or(0);
+        let detail = if ok {
+            format!("{} file(s) within spec scope", changed.len())
+        } else {
+            format!("{} scope violation(s) detected", vcount)
+        };
+        res.push((
+            "scope".into(),
+            json!({
+                "status": if ok { "pass" } else { "fail" },
+                "detail": detail,
+                "violations": scope_eval["violations"],
+            }),
+        ));
+    }
     let obj: serde_json::Map<String, Value> = res.iter().cloned().collect();
     let now_s = stamp();
     let _ = write(
@@ -648,3 +676,85 @@ pub fn cmd_jev(w: &Path, task: &str) -> i32 {
     println!("{}", pretty(&eval_jev(w, task)));
     0
 }
+
+pub fn eval_jev_with_answers(w: &Path, task: &str, answers: &Value) -> Value {
+    let mut base = eval_jev(w, task);
+    let mut dec = base["decisions"].as_object().cloned().unwrap_or_default();
+    let mut amb = base["ambiguous"].as_array().cloned().unwrap_or_default();
+    let mut remaining_handoff = Vec::new();
+
+    if let Some(ho) = base["handoff"].as_array() {
+        for q in ho {
+            let id = q["id"].as_str().unwrap_or("");
+            if let Some(ov) = answers.get(id).and_then(|v| v.as_str()) {
+                let ov_t = ov.trim();
+                if !ov_t.is_empty() {
+                    dec.insert(id.to_string(), json!({"answer": ov_t, "source": "user"}));
+                    if id.starts_with("ambiguity.") && ov_t != "đủ" {
+                        amb.push(json!({"dim": id.trim_start_matches("ambiguity.")}));
+                    }
+                    continue;
+                }
+            }
+            remaining_handoff.push(q.clone());
+        }
+    }
+
+    // Cho phép override cả field đã phân loại heuristic
+    if let Some(map) = answers.as_object() {
+        for (k, v) in map {
+            if let Some(s) = v.as_str().filter(|x| !x.trim().is_empty()) {
+                dec.insert(k.clone(), json!({"answer": s.trim(), "source": "user"}));
+            }
+        }
+    }
+
+    let raw_tier: Option<String> = dec
+        .get("risk.tier")
+        .and_then(|d| d["answer"].as_str())
+        .filter(|t| matches!(*t, "low" | "standard" | "high"))
+        .map(String::from);
+    let active_tier = raw_tier.as_deref().unwrap_or("standard").to_string();
+    let plan = default_plan(w, &active_tier);
+    let wv = waves(&plan);
+    let gates = cfg(w, "config/gates.json");
+    let checks: Vec<String> = gates["tiers"][active_tier.as_str()]["checks"]
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(String::from))
+                .collect()
+        })
+        .unwrap_or_default();
+    let roles_cfg = cfg(w, "config/roles.json");
+    let mut veto_roles: Vec<String> = plan
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|t| t["role"].as_str().map(String::from))
+                .filter(|r| {
+                    roles_cfg["roles"][r.as_str()]["veto"]
+                        .as_bool()
+                        .unwrap_or(false)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    veto_roles.sort();
+    veto_roles.dedup();
+
+    base["decisions"] = Value::Object(dec);
+    base["handoff"] = Value::Array(remaining_handoff);
+    base["ambiguous"] = Value::Array(amb);
+    base["tier"] = raw_tier.map(|t| json!(t)).unwrap_or(Value::Null);
+    base["active_tier"] = json!(active_tier);
+    base["plan"] = plan;
+    base["waves"] = json!(wv);
+    base["checks"] = json!(checks);
+    base["veto_roles"] = json!(veto_roles);
+    base
+}
+
+#[cfg(test)]
+#[path = "../../tests/unit/engine.rs"]
+mod tests;

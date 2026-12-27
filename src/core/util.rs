@@ -125,3 +125,7 @@ pub fn spec_acs(t: &str) -> Vec<String> {
     v.sort();
     v.into_iter().map(|n| format!("AC-{}", n)).collect()
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/util.rs"]
+mod tests;

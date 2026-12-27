@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runtime
       args:
         VERSION: "${KAKUIN_VERSION:-0.2.0}"
     image: kakuin:local
@@ -46,3 +47,47 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
+
+  cli:
+    profiles: ["cli"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        VERSION: "${KAKUIN_VERSION:-0.2.0}"
+    image: kakuin:local
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m
+    volumes:
+      - "${KAKUIN_WORKSPACE:-.}:/workspace"
+    working_dir: /workspace
+    restart: "no"
+    command: ["--help"]
+
+  site-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: site-dev
+    image: kakuin-site:dev
+    ports:
+      - "127.0.0.1:${SITE_DEV_PORT:-3001}:3001"
+    volumes:
+      - "./site:/app/site"
+      - "kakuin_site_node_modules:/app/site/node_modules"
+      - "kakuin_site_next:/app/site/.next"
+    environment:
+      WATCHPACK_POLLING: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+volumes:
+  kakuin_site_node_modules:
+  kakuin_site_next:

@@ -29,12 +29,14 @@ Makefile
 
 # Docker configuration
 Dockerfile
+docker-bake.hcl
 docker-compose*.yml
 compose*.yaml
 .dockerignore
 
 # Build artifacts and caches
 target/
+dist/
 site/node_modules/
 site/.next/
 site/out/

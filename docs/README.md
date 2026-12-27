@@ -19,6 +19,7 @@
 - [Extending](extending.md) — adding roles, gate checks, IDE targets, or UI changes
 - [Brand](brand.md) — Kakuin seal mark, colors, typography, and asset generation
 - [Releasing](releasing.md) — versioning, release checklist, and binary packaging
+- [Docker](docker.md) — build, verify, export artifacts, dev server, and run via Docker
 
 ## Community & Governance (`.github/`)
 

@@ -163,7 +163,7 @@ tests/            black-box Rust integration tests (cli.rs)
 
 ## Documentation
 
-[Docs index](docs/README.md) · [Commands](docs/commands.md) · [Events & hooks](docs/events.md) · [Web UI](docs/ui.md) · [Extending](docs/extending.md) · [Architecture](docs/architecture.md) · [Supported tools](docs/targets.md) · [Sources](docs/sources.md) · [Brand](docs/brand.md) · [Releasing](docs/releasing.md)
+[Docs index](docs/README.md) · [Commands](docs/commands.md) · [Events & hooks](docs/events.md) · [Web UI](docs/ui.md) · [Docker](docs/docker.md) · [Extending](docs/extending.md) · [Architecture](docs/architecture.md) · [Supported tools](docs/targets.md) · [Sources](docs/sources.md) · [Brand](docs/brand.md) · [Releasing](docs/releasing.md)
 
 ## Contributing
 

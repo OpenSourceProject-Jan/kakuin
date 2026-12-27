@@ -5,31 +5,49 @@ ARG RUST_VERSION=1.85-alpine3.21
 ARG ALPINE_VERSION=3.21
 
 # -----------------------------------------------------------------------------
-# Stage 1: Build embedded Next.js static workbench (site/out)
+# Stage 1: Install Next.js workbench dependencies (shared by dev & build)
 # -----------------------------------------------------------------------------
-FROM node:${NODE_VERSION} AS web-builder
+FROM node:${NODE_VERSION} AS web-deps
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app/site
 
 COPY site/package.json site/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
+# -----------------------------------------------------------------------------
+# Optional Target: Next.js live dev server (`docker compose --profile dev up`)
+# -----------------------------------------------------------------------------
+FROM web-deps AS site-dev
+COPY --chown=node:node site/ ./
+RUN mkdir -p /app/site/.next && chown -R node:node /app/site
+USER node
+EXPOSE 3001
+CMD ["npx", "next", "dev", "-H", "0.0.0.0", "-p", "3001"]
+
+# -----------------------------------------------------------------------------
+# Stage 2: Build embedded Next.js static workbench (site/out)
+# -----------------------------------------------------------------------------
+FROM web-deps AS web-builder
 COPY site/ ./
 RUN npm run typecheck && npm run build
 
 # -----------------------------------------------------------------------------
-# Stage 2: Compile Rust CLI & embedded UI (static/musl on Alpine)
+# Stage 3: Pre-compile Cargo dependencies for layer caching
 # -----------------------------------------------------------------------------
-FROM rust:${RUST_VERSION} AS rust-builder
+FROM rust:${RUST_VERSION} AS rust-deps
 WORKDIR /app
 
-# Pre-compile Cargo dependencies so source changes reuse cached layers.
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir -p src && printf 'fn main() {}\n' > src/main.rs
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     cargo build --release --locked \
     && rm -rf src target/release/kakuin* target/release/deps/kakuin* target/release/.fingerprint/kakuin-*
+
+# -----------------------------------------------------------------------------
+# Stage 4: Compile Rust CLI & embedded UI (static/musl on Alpine)
+# -----------------------------------------------------------------------------
+FROM rust-deps AS rust-builder
 
 COPY build.rs ./
 COPY data/ ./data/
@@ -44,7 +62,25 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     && cargo build --release --locked
 
 # -----------------------------------------------------------------------------
-# Stage 3: Minimal hardened non-root runtime
+# Optional Target: Full lint & test suite (`docker build --target verify .`)
+# -----------------------------------------------------------------------------
+FROM rust-builder AS verify
+RUN rustup component add rustfmt clippy
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    cargo fmt --check \
+    && cargo clippy --all-targets -- -D warnings \
+    && cargo test --locked
+
+# -----------------------------------------------------------------------------
+# Optional Target: Export binary + site/out (`--output type=local,dest=./dist`)
+# -----------------------------------------------------------------------------
+FROM scratch AS artifacts
+COPY --from=rust-builder /app/target/release/kakuin /bin/kakuin
+COPY --from=web-builder /app/site/out /site-out
+
+# -----------------------------------------------------------------------------
+# Final / Default Stage: Minimal hardened non-root runtime
 # -----------------------------------------------------------------------------
 FROM alpine:${ALPINE_VERSION} AS runtime
 

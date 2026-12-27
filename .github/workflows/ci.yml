@@ -20,6 +20,7 @@ jobs:
       rust: ${{ steps.filter.outputs.rust }}
       site: ${{ steps.filter.outputs.site }}
       python: ${{ steps.filter.outputs.python }}
+      docker: ${{ steps.filter.outputs.docker }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,6 +39,7 @@ jobs:
               echo "rust=true"
               echo "site=true"
               echo "python=true"
+              echo "docker=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           }
@@ -72,6 +74,11 @@ jobs:
               echo "python=true"
             else
               echo "python=false"
+            fi
+            if printf '%s\n' "$FILES" | grep -Eq '^(Dockerfile$|\.dockerignore$|docker-compose\.yml$|docker-bake\.hcl$|\.github/workflows/ci\.yml$)'; then
+              echo "docker=true"
+            else
+              echo "docker=false"
             fi
           } >> "$GITHUB_OUTPUT"
 
@@ -141,10 +148,28 @@ jobs:
           python-version: "3.12"
       - run: cd legacy/python && python -m unittest discover -s tests
 
+  docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        run: |
+          set -euo pipefail
+          docker compose config --quiet
+          docker compose --profile cli --profile dev config --quiet
+          docker buildx bake --print
+          docker build --target verify .
+          docker build --build-arg VERSION=0.2.0 --build-arg VCS_REF="${GITHUB_SHA::7}" --target runtime -t kakuin:ci .
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges kakuin:ci version
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges kakuin:ci plan --tier high
+
   ci-pass:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [changes, site, rust, msrv, legacy-python]
+    needs: [changes, site, rust, msrv, legacy-python, docker]
     if: always()
     steps:
       - shell: bash
@@ -154,6 +179,7 @@ jobs:
           RUST_RESULT: ${{ needs.rust.result }}
           MSRV_RESULT: ${{ needs.msrv.result }}
           PYTHON_RESULT: ${{ needs.legacy-python.result }}
+          DOCKER_RESULT: ${{ needs.docker.result }}
         run: |
           set -euo pipefail
           failed=0
@@ -162,7 +188,8 @@ jobs:
             "site=${SITE_RESULT}" \
             "rust=${RUST_RESULT}" \
             "msrv=${MSRV_RESULT}" \
-            "legacy-python=${PYTHON_RESULT}"; do
+            "legacy-python=${PYTHON_RESULT}" \
+            "docker=${DOCKER_RESULT}"; do
             name="${pair%%=*}"
             result="${pair#*=}"
             echo "${name}: ${result}"

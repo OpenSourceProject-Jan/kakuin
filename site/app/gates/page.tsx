@@ -1,145 +1,281 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { KakuinSelect, KakuinSwitch, type SelectOption } from "@/components/ui/KakuinControls";
+import BackendOfflineCard from "@/components/ui/BackendOfflineCard";
+import {
+  KakuinSelect,
+  KakuinSwitch,
+  type SelectOption,
+} from "@/components/ui/KakuinControls";
 import { useSite } from "@/components/layout/SiteProvider";
 import SubpageFooter from "@/components/layout/SubpageFooter";
 import SubpageHeader from "@/components/layout/SubpageHeader";
 import {
-  evalGate,
-  evalTrace,
-  STACK_COMMANDS,
-  TIER_CHECKS,
+  kakuinApi,
   type CheckKey,
   type EvidenceType,
-  type SimCheckOutcome,
-  type StackPreset,
+  type GateCheckResult,
+  type GateRunRecord,
+  type RunDetail,
+  type RunSummary,
   type Tier,
-  type VerdictRecord,
+  type TraceResult,
   type VerdictStatus,
-} from "@/lib/engine/kakuin";
+} from "@/lib/kakuinApi";
 import { GATES_COPY } from "@/lib/content/subpages";
 
-const DEFAULT_SPEC = `# Webhook HMAC Verification
-- AC-1: Reject invalid signatures with HTTP 401 in <= 5ms
-- AC-2: Use constant-time comparison to prevent timing leaks
-- AC-3: Preserve idempotency across retried webhook deliveries`;
-
-const SEALED_VERDICTS: VerdictRecord[] = [
-  {
-    task_id: "T4",
-    role: "test-engineer",
-    status: "pass",
-    summary: "Integration tests cover AC-1 and AC-3",
-    evidence: [
-      { ac: "AC-1", type: "test", ref: "tests/webhook.rs::reject_bad_sig" },
-      { ac: "AC-3", type: "test", ref: "tests/webhook.rs::idempotent_retry" },
-    ],
-  },
-  {
-    task_id: "T5",
-    role: "security",
-    status: "pass",
-    summary: "Constant-time compare verified by SAST",
-    evidence: [{ ac: "AC-2", type: "log", ref: "logs/sast-hmac.json" }],
-  },
+const ALL_CHECKS: CheckKey[] = [
+  "build",
+  "lint",
+  "test",
+  "coverage",
+  "sast",
+  "sca",
 ];
-
-const VETO_VERDICTS: VerdictRecord[] = [
-  {
-    task_id: "T4",
-    role: "implementer",
-    status: "pass",
-    summary: "Looks good manually",
-    evidence: [
-      { ac: "AC-1", type: "note", ref: "checked visually" },
-      { ac: "AC-3", type: "test", ref: "tests/webhook.rs::idempotent_retry" },
-    ],
-  },
-  {
-    task_id: "T5",
-    role: "security",
-    status: "veto",
-    summary: "Plain == comparison leaks timing bytes",
-    evidence: [{ ac: "AC-2", type: "log", ref: "logs/sast-finding-01.json" }],
-  },
-];
-
 const STATUS_OPTIONS: SelectOption[] = [
-  { value: "pass", label: "pass", dotColor: "#5a9f4a", badge: "ok", badgeTone: "ok" },
-  { value: "fail", label: "fail", dotColor: "#d8412f", badge: "exit 1", badgeTone: "veto" },
-  { value: "veto", label: "veto", dotColor: "#c026d3", badge: "exit 2", badgeTone: "veto" },
-  { value: "needs_info", label: "needs_info", dotColor: "#d99b00", badge: "hold", badgeTone: "warn" },
+  {
+    value: "pass",
+    label: "pass",
+    dotColor: "#5a9f4a",
+    badge: "ok",
+    badgeTone: "ok",
+  },
+  {
+    value: "fail",
+    label: "fail",
+    dotColor: "#d8412f",
+    badge: "exit 1",
+    badgeTone: "veto",
+  },
+  {
+    value: "veto",
+    label: "veto",
+    dotColor: "#c026d3",
+    badge: "exit 2",
+    badgeTone: "veto",
+  },
+  {
+    value: "needs_info",
+    label: "needs_info",
+    dotColor: "#d99b00",
+    badge: "hold",
+    badgeTone: "warn",
+  },
 ];
-
 const EVIDENCE_OPTIONS: SelectOption[] = [
-  { value: "test", label: "test", hint: "Automated test assertion", dotColor: "#5a9f4a", badge: "valid", badgeTone: "ok" },
-  { value: "log", label: "log", hint: "Deterministic check log", dotColor: "#1d70d9", badge: "valid", badgeTone: "ok" },
-  { value: "note", label: "note", hint: "Manual claim only", dotColor: "#d8412f", badge: "invalid", badgeTone: "veto" },
+  {
+    value: "test",
+    label: "test",
+    hint: "Automated test assertion",
+    dotColor: "#5a9f4a",
+    badge: "valid",
+    badgeTone: "ok",
+  },
+  {
+    value: "log",
+    label: "log",
+    hint: "Deterministic check log",
+    dotColor: "#1d70d9",
+    badge: "valid",
+    badgeTone: "ok",
+  },
+  {
+    value: "note",
+    label: "note",
+    hint: "Non-qualifying note",
+    dotColor: "#d8412f",
+    badge: "ignored",
+    badgeTone: "veto",
+  },
+];
+const ROLE_OPTIONS: SelectOption[] = [
+  { value: "verifier", label: "verifier" },
+  { value: "test-engineer", label: "test-engineer" },
+  { value: "implementer", label: "implementer" },
+  { value: "reviewer", label: "reviewer", badge: "VETO", badgeTone: "veto" },
+  { value: "security", label: "security", badge: "VETO", badgeTone: "veto" },
+  {
+    value: "sre-release",
+    label: "sre-release",
+    badge: "VETO",
+    badgeTone: "veto",
+  },
 ];
 
 export default function GatesPage() {
   const { locale, textures } = useSite();
   const c = GATES_COPY[locale];
+  const isVi = locale === "vi";
 
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [offlineErr, setOfflineErr] = useState<string | null>(null);
   const [mode, setMode] = useState<"gate" | "trace">("gate");
   const [tier, setTier] = useState<Tier>("standard");
-  const [commands, setCommands] = useState<Partial<Record<CheckKey, string>>>({
-    ...STACK_COMMANDS.rust,
-  });
-  const [outcomes, setOutcomes] = useState<Partial<Record<CheckKey, SimCheckOutcome>>>({});
   const [allowUnverified, setAllowUnverified] = useState(false);
-  const [running, setRunning] = useState(false);
-  const [copied, setCopied] = useState(false);
 
-  const [specText, setSpecText] = useState(DEFAULT_SPEC);
-  const [verdicts, setVerdicts] = useState<VerdictRecord[]>(SEALED_VERDICTS);
-  const [tracePreset, setTracePreset] = useState<"sealed" | "veto" | null>("sealed");
-
-  const gateResult = useMemo(
-    () => evalGate(tier, commands, outcomes, allowUnverified),
-    [tier, commands, outcomes, allowUnverified],
+  const [commands, setCommands] = useState<Partial<Record<CheckKey, string>>>(
+    {}
   );
+  const [savingCmds, setSavingCmds] = useState(false);
+  const [cmdMsg, setCmdMsg] = useState<string | null>(null);
 
-  const traceResult = useMemo(
-    () => evalTrace(specText, verdicts),
-    [specText, verdicts],
-  );
+  const [runningGate, setRunningGate] = useState(false);
+  const [gateResult, setGateResult] = useState<{
+    ok: boolean;
+    exit_code: number;
+    gate_run_id: number;
+    results: Record<string, GateCheckResult>;
+  } | null>(null);
+  const [history, setHistory] = useState<GateRunRecord[]>([]);
 
-  const loadStack = (stack: StackPreset) => {
-    setCommands({ ...STACK_COMMANDS[stack] });
-    setOutcomes({});
-  };
+  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [selectedRunId, setSelectedRunId] = useState<string>("");
+  const [runDetail, setRunDetail] = useState<RunDetail | null>(null);
+  const [specDraft, setSpecDraft] = useState("");
+  const [traceResult, setTraceResult] = useState<TraceResult | null>(null);
+  const [traceMsg, setTraceMsg] = useState<string | null>(null);
 
-  const handleRunGate = () => {
-    setRunning(true);
-    setTimeout(() => setRunning(false), 620);
-  };
+  const [vTaskId, setVTaskId] = useState("T4");
+  const [vRole, setVRole] = useState("verifier");
+  const [vStatus, setVStatus] = useState<VerdictStatus>("pass");
+  const [vSummary, setVSummary] = useState("");
+  const [vAc, setVAc] = useState("AC-1");
+  const [vEvType, setVEvType] = useState<EvidenceType>("test");
+  const [vEvRef, setVEvRef] = useState("");
 
-  const updateVerdictStatus = (idx: number, status: VerdictStatus) => {
-    setVerdicts((prev) => prev.map((v, i) => (i === idx ? { ...v, status } : v)));
-    setTracePreset(null);
-  };
+  const loadAll = useCallback(async () => {
+    const [chkRes, histRes, runsRes] = await Promise.all([
+      kakuinApi.getProjectChecks(),
+      kakuinApi.gateHistory(20),
+      kakuinApi.listRuns(),
+    ]);
+    if (!chkRes.ok || !chkRes.data) {
+      setOnline(false);
+      setOfflineErr(chkRes.error ?? null);
+      return;
+    }
+    setOnline(true);
+    setOfflineErr(null);
+    setCommands(chkRes.data.commands ?? {});
+    if (histRes.ok && histRes.data) setHistory(histRes.data.history);
+    if (runsRes.ok && runsRes.data) {
+      setRuns(runsRes.data.runs);
+      if (!selectedRunId && runsRes.data.runs[0]) {
+        setSelectedRunId(runsRes.data.runs[0].id);
+      }
+    }
+  }, [selectedRunId]);
 
-  const updateEvidenceType = (vIdx: number, eIdx: number, type: EvidenceType) => {
-    setVerdicts((prev) =>
-      prev.map((v, i) =>
-        i === vIdx
-          ? {
-              ...v,
-              evidence: v.evidence.map((e, j) => (j === eIdx ? { ...e, type } : e)),
-            }
-          : v,
-      ),
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const loadRunDetail = useCallback(async (id: string) => {
+    if (!id) {
+      setRunDetail(null);
+      return;
+    }
+    const res = await kakuinApi.getRun(id);
+    if (res.ok && res.data) {
+      setRunDetail(res.data);
+      setSpecDraft(res.data.run.spec_md);
+      setTraceResult(res.data.trace);
+      if (res.data.acs[0]) setVAc(res.data.acs[0]);
+      if (res.data.tasks[0]) {
+        setVTaskId(res.data.tasks[0].id);
+        setVRole(res.data.tasks[0].role);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (online === true && selectedRunId) {
+      loadRunDetail(selectedRunId);
+    }
+  }, [online, selectedRunId, loadRunDetail]);
+
+  const handleSaveChecks = async () => {
+    setSavingCmds(true);
+    setCmdMsg(null);
+    const res = await kakuinApi.saveProjectChecks(commands);
+    setSavingCmds(false);
+    setCmdMsg(
+      res.ok
+        ? isVi
+          ? "Đã lưu .team/project.json"
+          : "Saved .team/project.json"
+        : (res.error ?? "Save failed")
     );
-    setTracePreset(null);
   };
 
-  const copyPayload = (txt: string) => {
-    navigator.clipboard?.writeText(txt).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1400);
+  const handleRunGate = async () => {
+    setRunningGate(true);
+    setCmdMsg(null);
+    const res = await kakuinApi.runGate({
+      tier,
+      allow_unverified: allowUnverified,
+      run_id: selectedRunId || undefined,
+    });
+    setRunningGate(false);
+    if (!res.ok || !res.data) {
+      setCmdMsg(res.error ?? "Gate execution failed");
+      return;
+    }
+    setGateResult(res.data);
+    const hist = await kakuinApi.gateHistory(20);
+    if (hist.ok && hist.data) setHistory(hist.data.history);
+  };
+
+  const handleSaveSpecAndTrace = async () => {
+    if (!selectedRunId) return;
+    setTraceMsg(null);
+    const res = await kakuinApi.updateSpec(selectedRunId, specDraft);
+    if (!res.ok || !res.data) {
+      setTraceMsg(res.error ?? "Failed to update SPEC");
+      return;
+    }
+    setTraceResult(res.data.trace);
+    setTraceMsg(
+      isVi ? "Đã lưu SPEC.md & chạy trace." : "Saved SPEC.md & updated trace."
+    );
+    loadRunDetail(selectedRunId);
+  };
+
+  const handleSubmitVerdict = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedRunId) return;
+    setTraceMsg(null);
+    const res = await kakuinApi.submitVerdict(selectedRunId, {
+      task_id: vTaskId,
+      role: vRole,
+      status: vStatus,
+      summary: vSummary || `${vRole} -> ${vStatus}`,
+      evidence: vEvRef.trim()
+        ? [{ ac: vAc, type: vEvType, ref: vEvRef.trim() }]
+        : [],
+    });
+    if (!res.ok || !res.data) {
+      setTraceMsg(res.error ?? "Failed to submit verdict");
+      return;
+    }
+    setTraceResult(res.data.trace);
+    setVSummary("");
+    setVEvRef("");
+    setTraceMsg(
+      isVi
+        ? `Đã lưu verdict (${res.data.run_status}).`
+        : `Verdict saved (run: ${res.data.run_status}).`
+    );
+    loadRunDetail(selectedRunId);
+  };
+
+  const handleRunTrace = async () => {
+    if (!selectedRunId) return;
+    const res = await kakuinApi.runTrace(selectedRunId);
+    if (res.ok && res.data) {
+      setTraceResult(res.data);
+    }
   };
 
   return (
@@ -154,399 +290,555 @@ export default function GatesPage() {
 
       <section className="workbench-section">
         <div className="wrap">
-          <div className="mode-switch" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "gate"}
-              className={`btn sm ${mode === "gate" ? "btn-dark" : "btn-light"}`}
-              onClick={() => setMode("gate")}
-            >
-              {c.modeGate}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "trace"}
-              className={`btn sm ${mode === "trace" ? "btn-dark" : "btn-light"}`}
-              onClick={() => setMode("trace")}
-            >
-              {c.modeTrace}
-            </button>
-          </div>
-
-          {mode === "gate" ? (
-            <div className="workbench-grid" data-pxr="">
-              {/* Left: .team/project.json config Table */}
-              <div
-                className={`wb-card paper-washi${textures.tornLight ? "" : " fallback"}`}
-                style={textures.tornLight ? { backgroundImage: `url("${textures.tornLight}")` } : undefined}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
-                  <span className="wb-label" style={{ margin: 0 }}>{c.configLabel}</span>
-                  <div className="k-seg">
-                    {(["low", "standard", "high"] as Tier[]).map((tk) => (
-                      <button
-                        key={tk}
-                        type="button"
-                        className={`k-seg-btn${tier === tk ? " active-fail" : ""}`}
-                        onClick={() => setTier(tk)}
-                        style={tier === tk ? { background: "#181a1f" } : undefined}
-                      >
-                        {tk}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="preset-row" style={{ marginBottom: 14, marginTop: 0 }}>
-                  <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--ink-mute)", alignSelf: "center" }}>
-                    {c.presetsLabel}
-                  </span>
-                  {(["rust", "nextjs", "python", "go"] as StackPreset[]).map((st) => (
-                    <button key={st} type="button" className="preset-chip" onClick={() => loadStack(st)}>
-                      {st}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="preset-chip"
-                    onClick={() => {
-                      setTier("high");
-                      setCommands({ ...STACK_COMMANDS.rust, sast: "", sca: "" });
-                      setOutcomes({});
-                    }}
-                  >
-                    Missing SAST (high)
-                  </button>
-                </div>
-
-                <div className="k-table-wrap">
-                  <table className="k-table">
-                    <thead>
-                      <tr>
-                        <th style={{ width: 92 }}>Check</th>
-                        <th>Shell Command</th>
-                        <th style={{ width: 132 }} className="num">Outcome</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {TIER_CHECKS[tier].map((key) => {
-                        const cmd = commands[key] ?? "";
-                        const sim = outcomes[key] ?? "pass";
-                        return (
-                          <tr key={key}>
-                            <td>
-                              <span style={{ fontFamily: "var(--mono)", fontSize: 12, fontWeight: 500 }}>
-                                {key}
-                              </span>
-                            </td>
-                            <td>
-                              <input
-                                className="k-table-input"
-                                value={cmd}
-                                placeholder="(empty → unverified)"
-                                aria-label={`${key} command`}
-                                onChange={(e) => setCommands((prev) => ({ ...prev, [key]: e.target.value }))}
-                              />
-                            </td>
-                            <td className="num">
-                              <div className="k-seg">
-                                <button
-                                  type="button"
-                                  className={`k-seg-btn${cmd && sim === "pass" ? " active-pass" : ""}`}
-                                  onClick={() => setOutcomes((prev) => ({ ...prev, [key]: "pass" }))}
-                                >
-                                  {c.passBtn}
-                                </button>
-                                <button
-                                  type="button"
-                                  className={`k-seg-btn${cmd && sim === "fail" ? " active-fail" : ""}`}
-                                  onClick={() => setOutcomes((prev) => ({ ...prev, [key]: "fail" }))}
-                                >
-                                  {c.failBtn}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="k-seg-btn"
-                                  onClick={() => setCommands((prev) => ({ ...prev, [key]: "" }))}
-                                  title={c.clearBtn}
-                                >
-                                  ×
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginTop: 16 }}>
-                  <KakuinSwitch
-                    checked={allowUnverified}
-                    onChange={setAllowUnverified}
-                    label={c.allowUnverified}
-                  />
-                  <button type="button" className="btn btn-dark" onClick={handleRunGate} disabled={running}>
-                    {running ? c.running : c.runGate}
-                  </button>
-                </div>
-              </div>
-
-              {/* Right: Dark OS Gate Results Table */}
-              <div
-                className={`wb-card paper-dark${textures.tornDark ? "" : " fallback"}`}
-                style={textures.tornDark ? { backgroundImage: `url("${textures.tornDark}")` } : undefined}
-              >
-                <div className="nw-head">
-                  <span>{c.resultLabel} · tier: {tier}</span>
-                  <span className={`k-status-pill ${gateResult.ok ? "dark-ok" : "dark-veto"}`}>
-                    <span className="k-dot" style={{ backgroundColor: gateResult.ok ? "#67c258" : "#e879f9" }} />
-                    EXIT {gateResult.code}
-                  </span>
-                </div>
-
-                <div className="k-table-wrap dark">
-                  <table className="k-table dark compact">
-                    <thead>
-                      <tr>
-                        <th>Check</th>
-                        <th>Detail</th>
-                        <th className="num">Exit</th>
-                        <th className="num">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {TIER_CHECKS[tier].map((key) => {
-                        const r = gateResult.results[key];
-                        const pillCls =
-                          r.status === "pass"
-                            ? "dark-ok"
-                            : r.status === "unverified"
-                              ? "dark-warn"
-                              : "dark-veto";
-                        const dotCol =
-                          r.status === "pass"
-                            ? "#67c258"
-                            : r.status === "unverified"
-                              ? "#f2c230"
-                              : "#ff7868";
-                        return (
-                          <tr key={key}>
-                            <td style={{ fontFamily: "var(--mono)", color: "#fff" }}>{key}</td>
-                            <td style={{ fontFamily: "var(--mono)", color: "#9aa5b5", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                              {r.detail}
-                            </td>
-                            <td className="num" style={{ fontFamily: "var(--mono)", color: "#c4cedb" }}>
-                              {r.rc ?? "—"}
-                            </td>
-                            <td className="num">
-                              <span className={`k-status-pill ${pillCls}`}>
-                                <span className="k-dot" style={{ backgroundColor: dotCol }} />
-                                {running ? "…" : r.status.toUpperCase()}
-                              </span>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <span style={{ fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--dm)" }}>
-                    .team/last-gate.json
-                  </span>
-                  <button
-                    type="button"
-                    className="chip-btn"
-                    onClick={() => copyPayload(JSON.stringify(gateResult, null, 2))}
-                  >
-                    {copied ? c.copied : c.copyJson}
-                  </button>
-                </div>
-                <pre className="json-pre" style={{ maxHeight: 200 }}>
-                  {JSON.stringify(
-                    {
-                      ok: gateResult.ok,
-                      code: gateResult.code,
-                      tier: gateResult.tier,
-                      failed: gateResult.failed,
-                      unverified: gateResult.unverified,
-                    },
-                    null,
-                    2,
-                  )}
-                </pre>
-              </div>
-            </div>
+          {online === false ? (
+            <BackendOfflineCard
+              locale={locale}
+              error={offlineErr}
+              onRetry={loadAll}
+            />
           ) : (
-            <div className="workbench-grid" data-pxr="">
-              {/* Left: Editable SPEC + Custom Frosted-Glass Verdict Dropdowns */}
+            <>
               <div
-                className={`wb-card paper-washi${textures.tornLight ? "" : " fallback"}`}
-                style={textures.tornLight ? { backgroundImage: `url("${textures.tornLight}")` } : undefined}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 12,
+                  marginBottom: 20,
+                }}
               >
-                <div className="preset-row" style={{ marginBottom: 12, marginTop: 0 }}>
+                <div className="preset-row" style={{ marginTop: 0 }}>
                   <button
                     type="button"
-                    className={`preset-chip${tracePreset === "sealed" ? " active" : ""}`}
-                    onClick={() => {
-                      setSpecText(DEFAULT_SPEC);
-                      setVerdicts(SEALED_VERDICTS);
-                      setTracePreset("sealed");
-                    }}
+                    className={`preset-chip${mode === "gate" ? " active" : ""}`}
+                    onClick={() => setMode("gate")}
                   >
-                    {c.tracePresets.sealed}
+                    {c.modeGate}
                   </button>
                   <button
                     type="button"
-                    className={`preset-chip${tracePreset === "veto" ? " active" : ""}`}
-                    onClick={() => {
-                      setSpecText(DEFAULT_SPEC);
-                      setVerdicts(VETO_VERDICTS);
-                      setTracePreset("veto");
-                    }}
+                    className={`preset-chip${mode === "trace" ? " active" : ""}`}
+                    onClick={() => setMode("trace")}
                   >
-                    {c.tracePresets.veto}
+                    {c.modeTrace}
                   </button>
                 </div>
 
-                <label htmlFor="spec-editor" className="wb-label">{c.specLabel}</label>
-                <textarea
-                  id="spec-editor"
-                  className="wb-textarea"
-                  value={specText}
-                  onChange={(e) => setSpecText(e.target.value)}
-                />
+                <Link href="/office" className="btn sm btn-dark">
+                  {c.openOffice}
+                </Link>
+              </div>
 
-                <div className="wb-label" style={{ marginTop: 18 }}>{c.verdictsLabel}</div>
-                {verdicts.map((v, vIdx) => (
-                  <div key={v.task_id} className={`verdict-card${v.status === "veto" ? " is-veto" : ""}`}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
-                      <span style={{ fontFamily: "var(--mono)", fontSize: 12.5, fontWeight: 500 }}>
-                        {v.task_id} · @{v.role}
-                      </span>
-                      <KakuinSelect
-                        value={v.status}
-                        options={STATUS_OPTIONS}
+              {mode === "gate" ? (
+                <>
+                  <div className="workbench-grid" data-pxr="">
+                    <div
+                      className={`wb-card paper-washi${textures.tornLight ? "" : " fallback"}`}
+                      style={
+                        textures.tornLight
+                          ? { backgroundImage: `url("${textures.tornLight}")` }
+                          : undefined
+                      }
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: 8,
+                          marginBottom: 12,
+                        }}
+                      >
+                        <span className="wb-label" style={{ margin: 0 }}>
+                          {c.configLabel}
+                        </span>
+                        <div className="preset-row" style={{ marginTop: 0 }}>
+                          {(["low", "standard", "high"] as Tier[]).map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              className={`preset-chip${tier === t ? " active" : ""}`}
+                              onClick={() => setTier(t)}
+                            >
+                              {t}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div
+                        style={{ display: "grid", gap: 10, marginBottom: 14 }}
+                      >
+                        {ALL_CHECKS.map((ck) => (
+                          <div
+                            key={ck}
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "92px 1fr",
+                              gap: 8,
+                              alignItems: "center",
+                            }}
+                          >
+                            <label
+                              htmlFor={`chk-${ck}`}
+                              style={{
+                                fontFamily: "var(--mono)",
+                                fontSize: 12,
+                                fontWeight: 500,
+                              }}
+                            >
+                              {ck}
+                            </label>
+                            <input
+                              id={`chk-${ck}`}
+                              className="wb-input"
+                              placeholder={
+                                isVi
+                                  ? "(chưa cấu hình → unverified)"
+                                  : "(unconfigured → unverified)"
+                              }
+                              value={commands[ck] ?? ""}
+                              onChange={(e) =>
+                                setCommands((prev) => ({
+                                  ...prev,
+                                  [ck]: e.target.value,
+                                }))
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
+
+                      <KakuinSwitch
                         size="sm"
-                        ariaLabel={`${v.task_id} status`}
-                        onChange={(val) => updateVerdictStatus(vIdx, val as VerdictStatus)}
+                        checked={allowUnverified}
+                        onChange={setAllowUnverified}
+                        label={c.allowUnverified}
                       />
+
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 8,
+                          marginTop: 14,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <button
+                          type="button"
+                          className="btn sm btn-dark"
+                          disabled={savingCmds}
+                          onClick={handleSaveChecks}
+                        >
+                          {savingCmds
+                            ? "Saving..."
+                            : isVi
+                              ? "Lưu cấu hình"
+                              : "Save project.json"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn sm btn-seal"
+                          disabled={runningGate}
+                          onClick={handleRunGate}
+                        >
+                          {runningGate ? c.running : c.runGate}
+                        </button>
+                      </div>
+
+                      {cmdMsg && (
+                        <div
+                          style={{
+                            marginTop: 10,
+                            fontFamily: "var(--mono)",
+                            fontSize: 11.5,
+                            color: "#09665b",
+                          }}
+                        >
+                          {cmdMsg}
+                        </div>
+                      )}
                     </div>
 
+                    {/* Right: Real Gate Execution Output */}
+                    <div
+                      className={`wb-card paper-dark${textures.tornDark ? "" : " fallback"}`}
+                      style={
+                        textures.tornDark
+                          ? { backgroundImage: `url("${textures.tornDark}")` }
+                          : undefined
+                      }
+                    >
+                      <div className="nw-head">
+                        <span>{c.resultLabel}</span>
+                        {gateResult && (
+                          <span
+                            className={`badge-dark ${gateResult.ok ? "ok" : "veto"}`}
+                          >
+                            exit {gateResult.exit_code} · #
+                            {gateResult.gate_run_id}
+                          </span>
+                        )}
+                      </div>
+                      <pre className="json-pre">
+                        {gateResult
+                          ? JSON.stringify(gateResult, null, 2)
+                          : isVi
+                            ? "// Bấm Run Gate để chạy lệnh thật trong .team/project.json"
+                            : "// Click Run Gate to execute real commands from .team/project.json"}
+                      </pre>
+                    </div>
+                  </div>
+
+                  {/* Real SQLite-style DB Gate History */}
+                  <div style={{ marginTop: 32 }} data-pxr="">
+                    <h2
+                      className="h3"
+                      style={{ fontSize: 22, marginBottom: 12 }}
+                    >
+                      {isVi
+                        ? "Lịch sử chạy Gate (lưu trong DB)"
+                        : "Gate Execution History (persisted in DB)"}
+                    </h2>
                     <div className="k-table-wrap">
-                      <table className="k-table compact">
+                      <table className="k-table">
                         <thead>
                           <tr>
-                            <th style={{ width: 64 }}>AC</th>
-                            <th style={{ width: 136 }}>Type</th>
-                            <th>Reference</th>
+                            <th>#</th>
+                            <th>Tier</th>
+                            <th>Run</th>
+                            <th>Checks</th>
+                            <th className="num">Exit</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {v.evidence.map((ev, eIdx) => (
-                            <tr key={eIdx}>
-                              <td>
-                                <span style={{ fontFamily: "var(--pixel)", fontSize: 10, color: "var(--seal)" }}>
-                                  {ev.ac}
-                                </span>
-                              </td>
-                              <td>
-                                <KakuinSelect
-                                  value={ev.type}
-                                  options={EVIDENCE_OPTIONS}
-                                  size="sm"
-                                  ariaLabel={`${ev.ac} evidence type`}
-                                  onChange={(val) => updateEvidenceType(vIdx, eIdx, val as EvidenceType)}
-                                />
-                              </td>
-                              <td style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--ink-soft)" }}>
-                                {ev.ref}
+                          {history.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan={5}
+                                style={{
+                                  fontFamily: "var(--mono)",
+                                  fontSize: 12,
+                                  color: "var(--ink-mute)",
+                                }}
+                              >
+                                {isVi
+                                  ? "Chưa có lịch sử chạy gate nào."
+                                  : "No gate runs recorded yet."}
                               </td>
                             </tr>
-                          ))}
+                          ) : (
+                            history.map((h) => (
+                              <tr key={h.id}>
+                                <td style={{ fontFamily: "var(--mono)" }}>
+                                  #{h.id}
+                                </td>
+                                <td>
+                                  <span className="k-status-pill info">
+                                    {h.tier}
+                                  </span>
+                                </td>
+                                <td
+                                  style={{
+                                    fontFamily: "var(--mono)",
+                                    fontSize: 11,
+                                  }}
+                                >
+                                  {h.run_id ?? "—"}
+                                </td>
+                                <td
+                                  style={{
+                                    fontFamily: "var(--mono)",
+                                    fontSize: 11,
+                                  }}
+                                >
+                                  {Object.entries(h.results ?? {})
+                                    .map(([k, v]) => `${k}:${v?.status ?? "?"}`)
+                                    .join(" · ")}
+                                </td>
+                                <td className="num">
+                                  <span
+                                    className={`k-status-pill ${h.ok ? "ok" : "veto"}`}
+                                  >
+                                    exit {h.exit_code}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
                   </div>
-                ))}
-              </div>
+                </>
+              ) : (
+                <div className="workbench-grid" data-pxr="">
+                  <div
+                    className={`wb-card paper-washi${textures.tornLight ? "" : " fallback"}`}
+                    style={
+                      textures.tornLight
+                        ? { backgroundImage: `url("${textures.tornLight}")` }
+                        : undefined
+                    }
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 8,
+                        marginBottom: 12,
+                      }}
+                    >
+                      <label
+                        htmlFor="trace-run-sel"
+                        className="wb-label"
+                        style={{ margin: 0 }}
+                      >
+                        Run
+                      </label>
+                      {runs.length > 0 && (
+                        <select
+                          id="trace-run-sel"
+                          className="wb-input"
+                          style={{ width: "auto", minWidth: 220 }}
+                          value={selectedRunId}
+                          onChange={(e) => setSelectedRunId(e.target.value)}
+                        >
+                          {runs.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.id} ({r.tier} · {r.status})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
 
-              {/* Right: Live Trace Board Table */}
-              <div
-                className={`wb-card paper-dark${textures.tornDark ? "" : " fallback"}`}
-                style={textures.tornDark ? { backgroundImage: `url("${textures.tornDark}")` } : undefined}
-              >
-                <div className="nw-head">
-                  <span>{c.traceResultTitle}</span>
-                  <span className={`k-status-pill ${traceResult.code === 0 ? "dark-ok" : "dark-veto"}`}>
-                    <span className="k-dot" style={{ backgroundColor: traceResult.code === 0 ? "#67c258" : "#e879f9" }} />
-                    EXIT {traceResult.code}
-                  </span>
-                </div>
+                    {runs.length === 0 ? (
+                      <div className="handoff-card">
+                        {isVi
+                          ? "Chưa có Run nào trong DB. Hãy tạo Run ở trang "
+                          : "No runs in DB yet. Create one on "}
+                        <Link
+                          href="/triage"
+                          style={{ textDecoration: "underline" }}
+                        >
+                          /triage
+                        </Link>
+                        .
+                      </div>
+                    ) : (
+                      <>
+                        <label htmlFor="trace-spec-input" className="wb-label">
+                          {c.specLabel}
+                        </label>
+                        <textarea
+                          id="trace-spec-input"
+                          className="wb-textarea"
+                          style={{
+                            minHeight: 110,
+                            fontFamily: "var(--mono)",
+                            fontSize: 12,
+                          }}
+                          value={specDraft}
+                          onChange={(e) => setSpecDraft(e.target.value)}
+                        />
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: 8,
+                            marginTop: 8,
+                            marginBottom: 18,
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="btn sm btn-dark"
+                            onClick={handleSaveSpecAndTrace}
+                          >
+                            {isVi ? "Lưu SPEC & Trace" : "Save SPEC & Trace"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn sm btn-light"
+                            onClick={handleRunTrace}
+                          >
+                            Run Trace
+                          </button>
+                        </div>
 
-                {traceResult.code === 2 && (
-                  <div className="veto-banner">
-                    {c.vetoBanner}: {traceResult.vetoed.join(", ")}
+                        <form
+                          onSubmit={handleSubmitVerdict}
+                          style={{
+                            borderTop: "1px dashed var(--line)",
+                            paddingTop: 14,
+                            display: "grid",
+                            gap: 10,
+                          }}
+                        >
+                          <div className="wb-label" style={{ margin: 0 }}>
+                            {isVi
+                              ? "Ghi Verdict thật vào DB"
+                              : "Submit Real Verdict to DB"}
+                          </div>
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr",
+                              gap: 8,
+                            }}
+                          >
+                            <input
+                              className="wb-input"
+                              placeholder="Task ID (e.g. T4)"
+                              value={vTaskId}
+                              onChange={(e) => setVTaskId(e.target.value)}
+                            />
+                            <KakuinSelect
+                              value={vRole}
+                              options={ROLE_OPTIONS}
+                              fullWidth
+                              onChange={setVRole}
+                            />
+                          </div>
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "1fr 1fr",
+                              gap: 8,
+                            }}
+                          >
+                            <KakuinSelect
+                              value={vStatus}
+                              options={STATUS_OPTIONS}
+                              fullWidth
+                              onChange={(v) => setVStatus(v as VerdictStatus)}
+                            />
+                            <KakuinSelect
+                              value={vEvType}
+                              options={EVIDENCE_OPTIONS}
+                              fullWidth
+                              onChange={(v) => setVEvType(v as EvidenceType)}
+                            />
+                          </div>
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "120px 1fr",
+                              gap: 8,
+                            }}
+                          >
+                            <input
+                              className="wb-input"
+                              placeholder="AC-1"
+                              value={vAc}
+                              onChange={(e) => setVAc(e.target.value)}
+                            />
+                            <input
+                              className="wb-input"
+                              placeholder="Evidence ref (e.g. tests/auth.rs)"
+                              value={vEvRef}
+                              onChange={(e) => setVEvRef(e.target.value)}
+                            />
+                          </div>
+                          <input
+                            className="wb-input"
+                            placeholder="Summary"
+                            value={vSummary}
+                            onChange={(e) => setVSummary(e.target.value)}
+                          />
+                          <button type="submit" className="btn sm btn-seal">
+                            {isVi ? "Gửi Verdict" : "Submit Verdict"}
+                          </button>
+                        </form>
+
+                        {traceMsg && (
+                          <div
+                            style={{
+                              marginTop: 10,
+                              fontFamily: "var(--mono)",
+                              fontSize: 11.5,
+                              color: "#09665b",
+                            }}
+                          >
+                            {traceMsg}
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
-                )}
 
-                {traceResult.code === 0 && (
-                  <div className="sealed-banner">
-                    角印 TRACE SEALED ({traceResult.acs.length}/{traceResult.acs.length} AC covered)
+                  {/* Right: Live Trace Output + Existing Verdicts */}
+                  <div
+                    className={`wb-card paper-dark${textures.tornDark ? "" : " fallback"}`}
+                    style={
+                      textures.tornDark
+                        ? { backgroundImage: `url("${textures.tornDark}")` }
+                        : undefined
+                    }
+                  >
+                    <div className="nw-head">
+                      <span>{c.traceResultTitle}</span>
+                      {traceResult && (
+                        <span
+                          className={`badge-dark ${traceResult.ok ? "ok" : "veto"}`}
+                        >
+                          {traceResult.ok
+                            ? "SEALED"
+                            : traceResult.vetoed?.length
+                              ? "VETO"
+                              : "MISSING"}
+                        </span>
+                      )}
+                    </div>
+                    <pre className="json-pre">
+                      {traceResult
+                        ? JSON.stringify(traceResult, null, 2)
+                        : "{}"}
+                    </pre>
+                    {runDetail && runDetail.verdicts.length > 0 && (
+                      <div style={{ marginTop: 14 }}>
+                        <div className="dossier-k" style={{ marginBottom: 6 }}>
+                          DB Verdicts ({runDetail.verdicts.length})
+                        </div>
+                        <div style={{ display: "grid", gap: 6 }}>
+                          {runDetail.verdicts.map((v) => (
+                            <div
+                              key={v.task_id}
+                              style={{
+                                padding: "8px 10px",
+                                borderRadius: 7,
+                                background: "rgba(255,255,255,0.04)",
+                                border: "1px solid var(--dl)",
+                                fontFamily: "var(--mono)",
+                                fontSize: 11,
+                              }}
+                            >
+                              <span style={{ color: "#9ec5ff" }}>
+                                {v.task_id}
+                              </span>{" "}
+                              · @{v.role} →{" "}
+                              <strong
+                                style={{
+                                  color:
+                                    v.status === "pass" ? "#96e086" : "#ff9080",
+                                }}
+                              >
+                                {v.status}
+                              </strong>{" "}
+                              <span style={{ color: "#a8b3c2" }}>
+                                {v.summary}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-
-                <div className="k-table-wrap dark">
-                  <table className="k-table dark compact">
-                    <thead>
-                      <tr>
-                        <th style={{ width: 64 }}>AC</th>
-                        <th>Evidence Proof</th>
-                        <th style={{ width: 78 }} className="num">Seal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {traceResult.acs.map((ac) => {
-                        const refs = traceResult.covered[ac] ?? [];
-                        const ok = refs.length > 0 && traceResult.code !== 2;
-                        return (
-                          <tr key={ac} className={traceResult.code === 2 ? "veto-row" : undefined}>
-                            <td style={{ fontFamily: "var(--pixel)", fontSize: 10.5, color: "#fff" }}>{ac}</td>
-                            <td style={{ fontFamily: "var(--mono)", color: refs.length ? "#c4cedb" : "#ff9c8f" }}>
-                              {refs.length ? refs.join("; ") : "MISSING EVIDENCE"}
-                            </td>
-                            <td className="num">
-                              {ok ? (
-                                <span className="hanko sm solid" title="Sealed">印</span>
-                              ) : (
-                                <span className="k-status-pill dark-veto">OPEN</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
                 </div>
-
-                {traceResult.nonQualifyingNotes.length > 0 && (
-                  <div style={{ marginTop: 12, fontFamily: "var(--mono)", fontSize: 11, color: "#f2c230" }}>
-                    ! {c.nonQualifying} {traceResult.nonQualifyingNotes.join(", ")}
-                  </div>
-                )}
-
-                <div style={{ marginTop: 16 }}>
-                  <Link href="/office" className="btn sm btn-light">
-                    {c.openOffice}
-                  </Link>
-                </div>
-              </div>
-            </div>
+              )}
+            </>
           )}
         </div>
       </section>

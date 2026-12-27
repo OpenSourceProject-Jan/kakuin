@@ -1,0 +1,58 @@
+{
+  "name": "kakuin-desktop",
+  "version": "0.2.0",
+  "description": "Kakuin Desktop App — Multi-workspace supervisor, 1-click IDE Connect Hub (6 IDEs), docked Workbenches, and Cloudflare D1 Sync.",
+  "main": "src/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "stage:bin": "node -e \"const fs=require('fs'),p=require('path');const ext=process.platform==='win32'?'.exe':'';const src=p.resolve('..','target','release','kakuin'+ext);const dstDir=p.resolve('resources','bin');fs.mkdirSync(dstDir,{recursive:true});if(!fs.existsSync(src)){throw new Error('Missing Rust release binary: '+src+' (run cargo build --release --locked first)');}fs.copyFileSync(src,p.join(dstDir,'kakuin'+ext));if(process.platform!=='win32')fs.chmodSync(p.join(dstDir,'kakuin'+ext),0o755);const vsix=p.resolve('..','extensions','vscode','kakuin-ide-bridge.vsix');if(fs.existsSync(vsix)){const eDir=p.resolve('resources','ext');fs.mkdirSync(eDir,{recursive:true});fs.copyFileSync(vsix,p.join(eDir,'kakuin-ide-bridge.vsix'));console.log('Staged .vsix');}console.log('Staged binary:',p.join(dstDir,'kakuin'+ext));\"",
+    "dist:dir": "electron-builder --dir",
+    "dist:win": "electron-builder --win portable --x64",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage",
+    "test:unit": "node --test tests/unit/*.test.mjs"
+  },
+  "build": {
+    "appId": "dev.kakuin.desktop",
+    "productName": "Kakuin Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "."
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Kakuin-Desktop-${version}-${arch}.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "artifactName": "Kakuin-Desktop-${version}.dmg"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "Kakuin-Desktop-${version}.AppImage"
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kakuin",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+
+  // 1. Workers Static Assets (Free Tier: unlimited static CDN requests)
+  // Serves site/out directly from Cloudflare Edge; only /api/* runs the Worker.
+  "assets": {
+    "directory": "../site/out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // 2. Cloudflare D1 (SQLite) — Free Tier: 5 GB storage, 5M reads/day, 100K writes/day
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kakuin-db",
+      "database_id": "1ebaee91-61b9-404f-9b3d-cc2a57340829",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // 3. Workers KV (ephemeral IDE sessions w/ 90s TTL) — Free Tier: 1 GB, 100K reads/day, 1K writes/day
+  "kv_namespaces": [
+    {
+      "binding": "IDE_KV",
+      "id": "174245524ec145d69a4c540dd7d1625a"
+    }
+  ],
+
+  // 4. Optional Cloudflare R2 (Free Tier: 10 GB storage, zero egress)
+  // Enable R2 in Cloudflare Dashboard, create bucket `kakuin-artifacts`, then uncomment:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "ARTIFACTS",
+  //     "bucket_name": "kakuin-artifacts"
+  //   }
+  // ],
+
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

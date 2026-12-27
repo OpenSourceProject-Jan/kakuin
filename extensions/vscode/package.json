@@ -1,0 +1,52 @@
+{
+  "name": "kakuin-ide-bridge",
+  "displayName": "Kakuin IDE Bridge",
+  "description": "Connect VS Code, Cursor, or Antigravity to the local Kakuin Rust backend (SSE events, 2-way Inbox/Ack, Gate & Trace).",
+  "version": "0.1.0",
+  "publisher": "kakuin",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "workspaceContains:.team/**",
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kakuin.connect",
+        "title": "Kakuin: Connect / Reconnect Bridge"
+      },
+      {
+        "command": "kakuin.runGate",
+        "title": "Kakuin: Run Deterministic Gate"
+      },
+      {
+        "command": "kakuin.runTrace",
+        "title": "Kakuin: Trace AC Evidence"
+      },
+      {
+        "command": "kakuin.checkInbox",
+        "title": "Kakuin: Check Pending Inbox Directives"
+      },
+      {
+        "command": "kakuin.openOffice",
+        "title": "Kakuin: Open Office Workbench"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository --out kakuin-ide-bridge.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

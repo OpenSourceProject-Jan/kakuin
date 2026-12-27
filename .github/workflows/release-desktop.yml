@@ -1,0 +1,74 @@
+name: Release Desktop App
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "desktop-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-vsix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile & Package VS Code Extension (.vsix)
+        working-directory: extensions/vscode
+        run: |
+          npm ci
+          npm run compile
+          npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kakuin-ide-bridge-vsix
+          path: extensions/vscode/kakuin-ide-bridge.vsix
+
+  build-desktop:
+    needs: build-vsix
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            dist_cmd: dist:win
+            artifact: desktop/dist/*.exe
+          - os: macos-latest
+            dist_cmd: dist:mac
+            artifact: desktop/dist/*.dmg
+          - os: ubuntu-latest
+            dist_cmd: dist:linux
+            artifact: desktop/dist/*.AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with:
+          name: kakuin-ide-bridge-vsix
+          path: extensions/vscode
+      - name: Build site static export
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+      - name: Build Kakuin release binary
+        run: cargo build --release --locked
+      - name: Stage binary & build desktop package
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run test:unit
+          npm run stage:bin
+          npm run ${{ matrix.dist_cmd }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: ${{ matrix.artifact }}

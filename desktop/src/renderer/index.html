@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;"
+    />
+    <title>Kakuin Desktop</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">角印</div>
+        <div>
+          <div class="brand-name">kakuin <span class="badge-chip">DESKTOP</span></div>
+        </div>
+      </div>
+      <div class="topbar-mid">
+        <span id="bridgeDot" class="status-dot"></span>
+        <span id="bridgeLabel" class="mono muted">No workspace selected</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnOpenFolder" class="btn-ghost" type="button">Open Folder</button>
+        <button id="btnOpenWeb" class="btn-ghost" type="button">Browser UI</button>
+        <button id="btnRefresh" class="btn-dark" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="side-section">
+          <div class="side-head">
+            <span>Workspaces</span>
+            <button id="btnAddWs" class="mini-btn" type="button">+ Add</button>
+          </div>
+          <div id="wsList" class="ws-list"></div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-head"><span>Connect &amp; Sync</span></div>
+          <nav class="nav-list">
+            <button class="nav-item active" data-view="connect" type="button">IDE Connect Hub</button>
+            <button class="nav-item" data-view="sync" type="button">Cloudflare Sync</button>
+          </nav>
+        </div>
+
+        <div class="side-section">
+          <div class="side-head"><span>Workbenches</span></div>
+          <nav class="nav-list">
+            <button class="nav-item" data-view="office" type="button">Office Command</button>
+            <button class="nav-item" data-view="triage" type="button">Triage &amp; Runs</button>
+            <button class="nav-item" data-view="gates" type="button">Deterministic Gates</button>
+            <button class="nav-item" data-view="roles" type="button">Sub-Agent Roles</button>
+            <button class="nav-item" data-view="setup" type="button">Doctor &amp; Hooks</button>
+          </nav>
+        </div>
+      </aside>
+
+      <main id="content" class="content">
+        <!-- View: IDE Connect Hub -->
+        <section id="view-connect" class="panel">
+          <div class="panel-head">
+            <div>
+              <h1>1-Click IDE Connect Hub</h1>
+              <p class="muted">
+                Configure MCP stdio bridges and hooks directly in VS Code, Cursor, Claude Code, Antigravity, Windsurf, and Codex CLI.
+              </p>
+            </div>
+            <div class="head-actions">
+              <button id="btnConnectAll" class="btn-seal" type="button">Connect All 6 IDEs</button>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <span class="kpi-label">Connected IDEs</span>
+              <span id="kpiConnected" class="kpi-val">0 / 6</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Live IDE Sessions</span>
+              <span id="kpiSessions" class="kpi-val">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pending Inbox</span>
+              <span id="kpiInbox" class="kpi-val">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">.vsix Package</span>
+              <span id="kpiVsix" class="kpi-val mono">checking…</span>
+            </div>
+          </div>
+
+          <div id="connectToast" class="toast hidden"></div>
+
+          <div id="ideGrid" class="ide-grid"></div>
+
+          <div class="card dark-card">
+            <div class="card-head">
+              <span>Live MCP Activity &amp; Active Workflows</span>
+              <div class="row-actions">
+                <span id="wtRunnerBadge" class="pill">0 wt · 0 jobs</span>
+                <button id="btnOpenOfficeLive" class="mini-btn dark-mini" type="button">Open Office Command →</button>
+              </div>
+            </div>
+            <div id="activeWfBar" class="wf-pill-row"></div>
+            <div id="activityFeed" class="sessions-list">
+              <div class="muted small">Waiting for IDE agent activity via MCP (<code>kakuin_report_activity</code>)…</div>
+            </div>
+          </div>
+
+          <div class="card dark-card">
+            <div class="card-head">
+              <span>Live IDE Extension Sessions</span>
+              <span class="mono small muted">GET /api/ide/sessions</span>
+            </div>
+            <div id="sessionsList" class="sessions-list">
+              <div class="muted small">No active IDE extension sessions registered yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Cloudflare Sync -->
+        <section id="view-sync" class="panel hidden">
+          <div class="panel-head">
+            <div>
+              <h1>Cloudflare Cloud Sync</h1>
+              <p class="muted">
+                Pair this desktop app with your Cloudflare Workers + D1 + KV deployment. Real local gate exit codes are pushed honestly (unverified ≠ passed).
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="form-grid">
+              <label>
+                <span class="field-label">Cloudflare Worker URL</span>
+                <input id="cloudUrlInput" type="url" placeholder="https://kakuin.nguyentnhuy2k5.workers.dev" />
+              </label>
+              <label>
+                <span class="field-label">KAKUIN_API_TOKEN (optional Bearer)</span>
+                <input id="cloudTokenInput" type="password" placeholder="Leave blank to keep existing" />
+              </label>
+            </div>
+            <div class="row-actions">
+              <button id="btnCloudSave" class="btn-dark" type="button">Save Config</button>
+              <button id="btnCloudTest" class="btn-ghost" type="button">Test Connection</button>
+              <button id="btnCloudOpen" class="btn-ghost" type="button">Open Web Portal</button>
+            </div>
+            <pre id="cloudHealthOut" class="log-box hidden"></pre>
+          </div>
+
+          <div class="card dark-card">
+            <div class="card-head">
+              <span>Run Local Gate &amp; Push to Cloudflare D1</span>
+              <span class="mono small muted">POST /api/gate → POST /api/gate/report</span>
+            </div>
+            <div class="row-actions">
+              <select id="gateTierSelect" class="tier-select">
+                <option value="low">tier: low</option>
+                <option value="standard" selected>tier: standard</option>
+                <option value="high">tier: high</option>
+              </select>
+              <button id="btnSyncGate" class="btn-seal" type="button">Run Gate &amp; Sync</button>
+            </div>
+            <pre id="syncGateOut" class="log-box hidden"></pre>
+          </div>
+        </section>
+
+        <!-- Placeholder when a workbench tab is clicked without active backend -->
+        <section id="view-empty" class="panel hidden">
+          <div class="card">
+            <h2>Select a project workspace</h2>
+            <p class="muted">Click <strong>+ Add</strong> in the sidebar to choose a repository folder and start the local Kakuin Rust backend.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

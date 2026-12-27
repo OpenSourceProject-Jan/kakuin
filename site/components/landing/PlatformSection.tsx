@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import AgentSprite from "@/components/ui/AgentSprite";
 import type { SiteContent } from "@/lib/content/landing";
 
 interface PlatformSectionProps {
@@ -22,9 +23,12 @@ export default function PlatformSection({
   onOpenInstall,
 }: PlatformSectionProps) {
   const [selectedId, setSelectedId] = useState<string>("implementer");
-  const [activeLog, setActiveLog] = useState<{ cmd: string; output: string[] }>(t.platform.sampleChips[0]);
+  const [activeLog, setActiveLog] = useState<{ cmd: string; output: string[] }>(
+    t.platform.sampleChips[0]
+  );
 
-  const role = t.platform.roles.find((r) => r.id === selectedId) ?? t.platform.roles[0];
+  const role =
+    t.platform.roles.find((r) => r.id === selectedId) ?? t.platform.roles[0];
 
   const getPos = (angleDeg: number, radiusPct: number) => {
     const rad = (angleDeg * Math.PI) / 180;
@@ -39,7 +43,9 @@ export default function PlatformSection({
       <div className="wrap">
         <div className="section-head-center" data-pxr="">
           <div className="eyebrow">
-            <span className="hanko sm" aria-hidden="true">印</span>
+            <span className="hanko sm" aria-hidden="true">
+              印
+            </span>
             {t.platform.eyebrow}
           </div>
           <h2 className="h2">
@@ -51,22 +57,36 @@ export default function PlatformSection({
           </h2>
         </div>
 
-        <div className="os-grid" data-pxr="" style={{ ["--pd" as string]: "60ms" }}>
+        <div
+          className="os-grid"
+          data-pxr=""
+          style={{ ["--pd" as string]: "60ms" }}
+        >
           {/* Left: Interactive 8-Role Radial Organigram */}
           <div
             className={`org-window paper-washi${tornLightUri ? "" : " fallback"}`}
-            style={tornLightUri ? { backgroundImage: `url("${tornLightUri}")` } : undefined}
+            style={
+              tornLightUri
+                ? { backgroundImage: `url("${tornLightUri}")` }
+                : undefined
+            }
           >
             <div className="org-chrome">
               <span className="org-chrome-left">
-                <span className="hanko sm solid" aria-hidden="true">印</span>
+                <span className="hanko sm solid" aria-hidden="true">
+                  印
+                </span>
                 {t.platform.workspace}
               </span>
               <span>⌕ 100%</span>
             </div>
 
             <div className="org-canvas">
-              <svg className="org-links" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <svg
+                className="org-links"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
                 {t.platform.roles.map((r) => {
                   const p = getPos(r.angleDeg, r.radiusPct);
                   const isActive = r.id === selectedId;
@@ -77,7 +97,13 @@ export default function PlatformSection({
                       y1="50"
                       x2={p.x}
                       y2={p.y}
-                      stroke={isActive ? (r.veto ? "#d8412f" : "#181a1f") : "rgba(38,35,35,0.2)"}
+                      stroke={
+                        isActive
+                          ? r.veto
+                            ? "#d8412f"
+                            : "#181a1f"
+                          : "rgba(38,35,35,0.2)"
+                      }
                       strokeWidth={isActive ? "0.65" : "0.35"}
                       strokeDasharray={r.veto ? "1.6 1.2" : undefined}
                     />
@@ -93,7 +119,9 @@ export default function PlatformSection({
                     aria-hidden="true"
                   />
                 )}
-                <span className="hanko sm solid" aria-hidden="true">印</span>
+                <span className="hanko sm solid" aria-hidden="true">
+                  印
+                </span>
                 <span className="org-hub-name">{t.platform.hubLabel}</span>
               </div>
 
@@ -109,7 +137,9 @@ export default function PlatformSection({
                   >
                     <span>{r.label}</span>
                     {r.veto ? (
-                      <span className="org-node-veto">{t.platform.vetoBadge}</span>
+                      <span className="org-node-veto">
+                        {t.platform.vetoBadge}
+                      </span>
                     ) : (
                       <span className="org-node-count">{r.count}</span>
                     )}
@@ -127,7 +157,11 @@ export default function PlatformSection({
           {/* Right: Dark Torn-Washi Deterministic Inbox */}
           <div
             className={`chat-window paper-dark${tornDarkUri ? "" : " fallback"}`}
-            style={tornDarkUri ? { backgroundImage: `url("${tornDarkUri}")` } : undefined}
+            style={
+              tornDarkUri
+                ? { backgroundImage: `url("${tornDarkUri}")` }
+                : undefined
+            }
           >
             <div className="chat-head">
               <div>
@@ -139,12 +173,32 @@ export default function PlatformSection({
 
             <div className="chat-body">
               <div className="chat-role-card">
-                <div className="chat-role-head">
-                  <span className="chat-role-name">@{role.id}</span>
-                  <span className={`badge-dark${role.veto ? " veto" : " ok"}`}>{role.status}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <span
+                    className={`agent-avatar-frame dark md${role.veto ? " veto" : ""}`}
+                  >
+                    <AgentSprite
+                      roleId={role.id}
+                      alt={role.label}
+                      size="md"
+                      speed="normal"
+                    />
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="chat-role-head">
+                      <span className="chat-role-name">@{role.id}</span>
+                      <span
+                        className={`badge-dark${role.veto ? " veto" : " ok"}`}
+                      >
+                        {role.status}
+                      </span>
+                    </div>
+                    <p className="chat-role-desc" style={{ marginBottom: 4 }}>
+                      {role.desc}
+                    </p>
+                    <div className="chat-role-out">→ {role.output}</div>
+                  </div>
                 </div>
-                <p className="chat-role-desc">{role.desc}</p>
-                <div className="chat-role-out">→ {role.output}</div>
               </div>
 
               <div className="chat-log">
@@ -161,7 +215,9 @@ export default function PlatformSection({
                   key={chip.label}
                   type="button"
                   className="chip-btn"
-                  onClick={() => setActiveLog({ cmd: chip.cmd, output: chip.output })}
+                  onClick={() =>
+                    setActiveLog({ cmd: chip.cmd, output: chip.output })
+                  }
                 >
                   {chip.label}
                 </button>
@@ -171,7 +227,11 @@ export default function PlatformSection({
         </div>
 
         {/* 3-Column Value Prop Row */}
-        <div className="props-row" data-pxr="" style={{ ["--pd" as string]: "100ms" }}>
+        <div
+          className="props-row"
+          data-pxr=""
+          style={{ ["--pd" as string]: "100ms" }}
+        >
           {t.platform.props.map((prop) => (
             <div key={prop.title} className="prop-item">
               <strong>{prop.title}</strong> {prop.body}
@@ -182,7 +242,9 @@ export default function PlatformSection({
         {/* Bamboo Ornament + Offset CTA */}
         <div className="offset-cta" data-pxr="">
           <div className="offset-cta-left">
-            <span style={{ color: "var(--ink-soft)" }}>{t.platform.offsetPrompt}</span>
+            <span style={{ color: "var(--ink-soft)" }}>
+              {t.platform.offsetPrompt}
+            </span>
             <Link href="/roles" className="btn btn-dark">
               {t.platform.offsetCta}
             </Link>
@@ -191,7 +253,12 @@ export default function PlatformSection({
             </Link>
           </div>
           {bambooUri && (
-            <img src={bambooUri} alt="" className="ornament-bamboo px-art" aria-hidden="true" />
+            <img
+              src={bambooUri}
+              alt=""
+              className="ornament-bamboo px-art"
+              aria-hidden="true"
+            />
           )}
         </div>
       </div>

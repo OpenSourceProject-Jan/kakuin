@@ -1,27 +1,50 @@
 # Architecture
 
+```text
+.github/                  CI/release/deploy workflows, templates, and community health files
+data/                     Single source of truth: config, roles, templates, schemas, skills, main_agent.md
+scripts/                  Repository utility scripts (make_assets.mjs, check-branch-name.mjs)
+build.rs                  Embeds data/ and site/out/ into the Rust binary (include_bytes!)
+legacy/python/            Frozen v0.1 reference; still holds the headless orchestrator
+
+Rust CLI & Backend (src/) — Strict 5-Layer Acyclic DAG (Ports & Adapters):
+  L0  src/core/           util.rs, security.rs — pure helpers, token/ct_eq, ID validators (no internal deps)
+  L1  src/domain/         engine.rs, hooks.rs, init.rs — deterministic rules, gates, trace, JEV, generators
+  L2  src/infra/          db.rs, bridge.rs — transactional JSON DB, IDE session registry, 2-way inbox (db -/-> bridge)
+  L2.5 src/app/           workflow.rs — shared use-case orchestration (state, runs, roles, doctor composition)
+  L3  src/adapters/       http/{mod,protocol,sse,routes}.rs & mcp/mod.rs — isolated sibling adapters
+  Entry  src/main.rs      CLI argument dispatch only
+
+Cloudflare Free-Tier Backend (cloudflare/src/) — Strict Layered Edge Worker:
+  L0   env.ts             Env bindings contract, constants, JSON helpers
+  L1   domain/engine.ts   Pure deterministic parity engine (zero runtime/storage imports)
+  L1.5 http/security.ts   CORS, constant-time Bearer auth, CSRF guards, validation
+  L2   infra/store.ts     D1 / Workers KV / optional R2 persistence queries
+  L3   routes/reads.ts    GET /api/* + SSE stream (isolated from writes.ts)
+  L3   routes/writes.ts   POST / PUT / PATCH /api/* (isolated from reads.ts)
+  Entry index.ts          Thin router & static asset fallback (env.ASSETS)
+
+Frontend (site/) — Next.js App Router (static export -> site/out):
+  site/lib/content/       Pure bilingual copy (no React/API deps)
+  site/lib/engine/        Pure role/tier metadata (no React/API deps)
+  site/lib/kakuinApi.ts   Typed REST + SSE client
+  site/components/ui/     Reusable primitives (never import from app/)
+  site/app/               Route pages composing workbench + layout + ui
 ```
-.github/              CI/release workflows, templates, and community health files
-data/                 single source of truth: config, roles, templates, schemas, skills, main_agent.md
-scripts/              repository utility scripts (make_assets.mjs, check-branch-name.mjs)
-src/main.rs           CLI dispatch (hand-rolled argument parsing, no framework)
-src/init.rs           `init` / `doctor`: generate per-tool files (claude / codex / antigravity / generic)
-src/engine.rs         tiers & plan, deterministic gates, AC tracing, JEV heuristic
-src/hooks.rs          `hook` forwarder (Claude Code, Antigravity) + safe install/uninstall
-src/server.rs         127.0.0.1 HTTP server (std::net): embedded UI + /api/state + /api/events
-src/util.rs           embedded data, JSON helpers, append-only event log
-build.rs              embeds data/ and site/out/ into the binary (include_bytes!)
-site/                 Next.js (App Router, static export) bilingual UI & workbench -> site/out
-legacy/python/        frozen v0.1 reference; still has the headless orchestrator
-        | kakuin init
-<project>/.team/      config, roles, templates, schemas, project.json, runs/, events.ndjson
-<project>/.claude/ .agents/ .codex/ AGENTS.md CLAUDE.md   native files per tool
-```
 
-**Division of labour:** JEV decides finite choices; the host LLM writes specs, plans and does the role work; deterministic code (`gate`, `trace`) decides pass/fail. Inside an IDE the skills drive the flow and call `kakuin`.
+## Automated Boundary Fitness Tests
 
-**Why Rust + Next.js:** the hook runs on every tool call, so start-up time and a single dependency-free binary matter (see the README numbers); the UI is an interactive web workbench with a live WebGL/GLSL hero, where the React/TypeScript ecosystem and a typed build are the better tool. The two meet only through JSON endpoints (`/api/state`, `/api/events`, and CSRF-guarded POST routes), and `site/out` can also be hosted standalone on Cloudflare Workers Static Assets.
+Every layer invariant above is enforced automatically during tests — circular or upward imports fail the build:
 
-**Safe updates:** generators never overwrite edited files (`.proposed`), replace only marker blocks, never touch `.team/project.json`, and back up user config before editing hooks.
+- **Rust**: `tests/integration/architecture.rs` (5 tests via `cargo test --test '*'`)
+- **Cloudflare**: `cloudflare/tests/unit/boundaries.test.ts` (4 tests via `npm run test:unit`)
+- **Frontend**: `site/tests/unit/boundaries.test.mjs` (3 tests via `npm run test:unit`)
 
-**Principles:** evidence over claims; maker ≠ checker; bounded rework; unverified is not passed; minimal dependencies (one crate pinned to a Rust 1.75-compatible range).
+## Dependency Rules
+
+1. Dependencies point **strictly downward**: `core <- domain <- infra <- app <- adapters`.
+2. Within `infra`, `bridge` may call `db`, never the reverse (`db` uses `core::security`).
+3. Sibling adapters (`adapters/http` vs `adapters/mcp`, and `routes/reads.ts` vs `routes/writes.ts`) never import each other; shared logic lives in `app/workflow.rs` or `infra/store.ts`.
+4. **Why Rust + Next.js:** the hook runs on every tool call, so start-up time and a single minimal-dependency binary matter; the UI is an interactive web workbench with a live WebGL/GLSL hero served from the binary or Cloudflare Workers Static Assets.
+5. **Safe updates:** generators never overwrite edited files (`.proposed`), replace only marker blocks, never touch `.team/project.json`, and back up user config before editing hooks.
+6. **Principles:** evidence over claims; maker ≠ checker; bounded rework; unverified is not passed; zero new dependencies (MSRV `1.75`).

@@ -145,25 +145,35 @@ Full reference: [docs/commands.md](docs/commands.md).
 
 ```text
 .github/          workflows, issue/PR templates, community health files (CONTRIBUTING, SECURITY, …)
-assets/           brand marks, banner SVG, social preview
+assets/           brand marks, banner SVG, social preview, Blender voxel source (assets/blender/)
+cloudflare/       Free-Tier Edge stack: src/{env.ts,domain/,http/,infra/,routes/,index.ts}, migrations/, tests/{unit,integration}/
 data/             single source of truth embedded in binary (roles, skills, gates, schemas, templates)
 docs/             all docs (README.md index, ROADMAP.md, THIRD_PARTY_NOTICES.md, technical guides)
+extensions/       companion VS Code / Cursor / Antigravity extension (extensions/vscode/)
 legacy/python/    frozen v0.1 Python reference (headless orchestrator not yet ported)
 scripts/          repo tooling (e.g. make_assets.mjs, check-branch-name.mjs)
 site/             Next.js 16 bilingual UI & workbench (embedded from site/out/ & Cloudflare-ready)
   app/            App Router pages (/, /triage, /gates, /roles, /setup, /office)
   components/     landing/, layout/, ui/, workbench/
-  lib/            content/, engine/, liveApi.ts, pixelArt.ts
-  public/hero/    composition-locked 16-bit hero artwork
-src/              minimal Rust runtime & CLI (MSRV 1.75)
-tests/            black-box Rust integration tests (cli.rs)
+  lib/            content/, engine/, kakuinApi.ts, pixelArt.ts
+  public/         avatars/ (14 animated WebP sprites) & hero/ (16-bit artwork)
+  tests/unit/     API client, asset integrity & boundary fitness tests
+src/              minimal Rust runtime & CLI (MSRV 1.75) — 5-layer Ports & Adapters
+  core/           util.rs, security.rs
+  domain/         engine.rs, hooks.rs, init.rs
+  infra/          db.rs, bridge.rs
+  app/            workflow.rs
+  adapters/       http/, mcp/
+tests/
+  unit/           isolated Rust unit tests (#[path = "..."] from src/)
+  integration/    CLI, MCP, HTTP/SSE/DB & architecture boundary tests (main.rs)
 ```
 
 </details>
 
 ## Documentation
 
-[Docs index](docs/README.md) · [Commands](docs/commands.md) · [Events & hooks](docs/events.md) · [Web UI](docs/ui.md) · [Docker](docs/docker.md) · [Extending](docs/extending.md) · [Architecture](docs/architecture.md) · [Supported tools](docs/targets.md) · [Sources](docs/sources.md) · [Brand](docs/brand.md) · [Releasing](docs/releasing.md)
+[Docs index](docs/README.md) · [Commands](docs/commands.md) · [Events & hooks](docs/events.md) · [Web UI](docs/ui.md) · [IDE bridge](docs/ide-bridge.md) · [Cloudflare](docs/cloudflare.md) · [Docker](docs/docker.md) · [Extending](docs/extending.md) · [Architecture](docs/architecture.md) · [Supported tools](docs/targets.md) · [Sources](docs/sources.md) · [Brand](docs/brand.md) · [Releasing](docs/releasing.md)
 
 ## Contributing
 

@@ -14,6 +14,8 @@
 - [CLI commands](commands.md) — every `kakuin` command, flag, and exit code
 - [Events & hooks](events.md) — `events.ndjson` schema, hook forwarder, and safe installer
 - [Web UI & workbench](ui.md) — `site/` bilingual app, interactive routes, local bridge, and Cloudflare hosting
+- [IDE bridge](ide-bridge.md) — MCP stdio server, HTTP/SSE bridge, and companion VS Code extension
+- [Cloudflare deployment](cloudflare.md) — Free-Tier Workers Static Assets, D1, Workers KV, and optional R2
 - [Supported tools](targets.md) — Claude Code, Codex CLI, Antigravity, and `generic` layouts
 - [Sources](sources.md) — primary engineering methodology citations for each role
 - [Extending](extending.md) — adding roles, gate checks, IDE targets, or UI changes

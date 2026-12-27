@@ -115,9 +115,7 @@ fn glob_match_bytes(pat: &[u8], txt: &[u8]) -> bool {
                 Tok::Star => dp[r - 1][c] || (dp[r][c - 1] && ch != b'/'),
                 Tok::GlobStar => dp[r - 1][c] || dp[r][c - 1],
                 Tok::GlobStarSlash => {
-                    dp[r - 1][c]
-                        || (ch == b'/' && (dp[r - 1][c - 1] || dp[r][c - 1]))
-                        || (ch != b'/' && dp[r][c - 1])
+                    dp[r - 1][c] || dp[r][c - 1] || (ch == b'/' && dp[r - 1][c - 1])
                 }
             };
         }

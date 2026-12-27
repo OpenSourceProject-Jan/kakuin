@@ -36,6 +36,7 @@ RUN npm run typecheck && npm run build
 # -----------------------------------------------------------------------------
 FROM rust:${RUST_VERSION} AS rust-deps
 WORKDIR /app
+RUN apk add --no-cache git
 
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir -p src && printf 'fn main() {}\n' > src/main.rs

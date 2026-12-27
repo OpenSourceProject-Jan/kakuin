@@ -1,16 +1,20 @@
 //! Kakuin (角印): đội AI engineering theo role, chỉ ký duyệt khi có bằng chứng. Một binary, phụ thuộc tối thiểu.
-mod engine;
-mod hooks;
-mod init;
-mod server;
-mod util;
+//! Kiến trúc 5 tầng một chiều (Ports & Adapters): core -> domain -> infra -> app -> adapters.
+mod adapters;
+mod app;
+mod core;
+mod domain;
+mod infra;
 
+use adapters::{http, mcp};
+use core::util;
+use domain::{connect, engine, hooks, init};
 use std::path::PathBuf;
 
 const HELP: &str = "kakuin: đội AI engineering chỉ ký duyệt khi có bằng chứng
 
 Dùng: kakuin <lệnh> [tuỳ chọn]
-  init [path] [--ai claude,codex,antigravity,generic|auto|all] [--force] [--dry-run] [-v]
+  init [path] [--ai claude,codex,antigravity,generic|auto|all] [--user ID] [--force] [--dry-run] [-v]
   doctor [path]
   jev --task \"...\"                    câu hỏi có kiểu (JSON; 'handoff' là phần agent tự quyết)
   plan --tier low|standard|high [--json]
@@ -19,6 +23,9 @@ Dùng: kakuin <lệnh> [tuỳ chọn]
   new-run | event --type T [--task --role --status --summary --run]
   hooks install|uninstall|status [--ai claude,antigravity|all] [--shared] [--dry-run]
   hook <claude|antigravity>             (do hook gọi; luôn exit 0)
+  worktree list|create|gate|merge|remove <id>  quản lý Git worktree cô lập cho agent song song
+  connect <ide|status|all> [--disconnect] [--dry-run] [--json]  cấu hình MCP 1-click cho 6 IDE
+  mcp [--workdir DIR]                   MCP server stdio (JSON-RPC 2.0) cho IDE/AI agent
   ui [--host 127.0.0.1] [--port 8765] [--no-open]   giao diện web & workbench (Next.js, nhúng sẵn)
   version
 Chung: --workdir DIR (mặc định thư mục hiện tại). Chưa chuyển sang Rust: `run` (headless) - dùng legacy/python.";
@@ -60,12 +67,13 @@ fn main() {
         })
     };
     let code = match cmd.as_str() {
-        "init" => init::cmd_init(
+        "init" => init::cmd_init_for_user(
             &w,
             &opt(a, "--ai").unwrap_or("auto".into()),
             has(a, "--force"),
             has(a, "--dry-run"),
             has(a, "-v") || has(a, "--verbose"),
+            opt(a, "--user").as_deref(),
         ),
         "doctor" => init::cmd_doctor(&w),
         "jev" => engine::cmd_jev(&w, &need("--task")),
@@ -125,8 +133,20 @@ fn main() {
             }
             0
         }
-        "hook" => hooks::hook(a.first().map(String::as_str).unwrap_or("")),
-        "ui" => server::serve(
+        "hook" => app::workflow::cmd_hook(a.first().map(String::as_str).unwrap_or("")),
+        "worktree" => app::workflow::cmd_worktree(&w, a),
+        "connect" => connect::cmd_connect(
+            &w,
+            a.first()
+                .filter(|s| !s.starts_with('-'))
+                .map(String::as_str)
+                .unwrap_or("status"),
+            has(a, "--disconnect"),
+            has(a, "--dry-run"),
+            has(a, "--json"),
+        ),
+        "mcp" => mcp::serve(&w),
+        "ui" => http::serve(
             &w,
             &opt(a, "--host").unwrap_or_else(|| "127.0.0.1".into()),
             opt(a, "--port")

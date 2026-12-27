@@ -1,5 +1,5 @@
 //! Bộ chuyển sự kiện hook (Claude Code / Antigravity) và cài/gỡ hook an toàn.
-use crate::util::*;
+use crate::core::util::*;
 use serde_json::{json, Value};
 use std::{
     fs,
@@ -83,29 +83,40 @@ fn txt(v: &Value, n: usize, detail: bool) -> String {
     }
 }
 
-/// `kakuin hook <claude|antigravity>`: đọc JSON từ stdin, ghi sự kiện chuẩn hóa. Luôn exit 0.
-pub fn hook(src: &str) -> i32 {
-    let mut s = String::new();
-    let _ = std::io::stdin().read_to_string(&mut s);
-    if let Ok(d) = serde_json::from_str::<Value>(&s) {
-        if let Some(root) = find_root(&d) {
-            let detail = std::env::var("KAKUIN_HOOK_DETAIL")
-                .map(|v| v != "0")
-                .unwrap_or(true);
-            match src {
-                "claude" => claude(&root, &d, detail),
-                "antigravity" => agy(&root, &d, detail),
-                _ => {}
-            }
-        }
-    }
-    if src == "antigravity" {
-        print!("{{}}");
-    }
-    0
+pub struct HookActivity {
+    pub role: String,
+    pub agent: String,
+    pub action: String,
+    pub status: String,
+    pub detail: String,
+    pub file: Option<String>,
 }
 
-fn claude(w: &Path, d: &Value, detail: bool) {
+fn file_of(args: &Value) -> Option<String> {
+    for k in ["file_path", "Path", "path"] {
+        if let Some(s) = args[k].as_str().filter(|s| !s.trim().is_empty()) {
+            return Some(s.trim().chars().take(240).collect());
+        }
+    }
+    None
+}
+
+pub fn hook_root(d: &Value) -> Option<PathBuf> {
+    find_root(d)
+}
+
+/// Parses a Claude Code or Antigravity hook payload, writes the normalized event log,
+/// and returns live activity records for automatic UI visualization.
+pub fn parse_and_emit(src: &str, root: &Path, d: &Value, detail: bool) -> Vec<HookActivity> {
+    match src {
+        "claude" => claude_with_activity(root, d, detail),
+        "antigravity" => agy_with_activity(root, d, detail),
+        _ => Vec::new(),
+    }
+}
+
+fn claude_with_activity(w: &Path, d: &Value, detail: bool) -> Vec<HookActivity> {
+    let mut acts = Vec::new();
     let ev = d["hook_event_name"].as_str().unwrap_or("");
     let at = d["agent_type"].as_str();
     let role = at.and_then(role_of).unwrap_or_else(|| {
@@ -117,20 +128,62 @@ fn claude(w: &Path, d: &Value, detail: bool) {
     });
     let arole = at.and_then(role_of).or(at.map(String::from));
     match ev {
-        "SubagentStart" | "SubagentStop" => emit(
-            w,
-            if ev == "SubagentStart" {
-                "agent_start"
-            } else {
-                "agent_end"
-            },
-            json!({"role": arole, "agent": d["agent_id"], "src": "claude"}),
-        ),
-        "PreToolUse" | "PostToolUse" | "PostToolUseFailure" => emit(
-            w,
-            "tool",
-            json!({"role": role, "tool": d["tool_name"], "phase": match ev { "PreToolUse" => "start", "PostToolUse" => "end", _ => "fail" }, "detail": brief(&d["tool_input"], detail), "src": "claude"}),
-        ),
+        "SubagentStart" | "SubagentStop" => {
+            let is_start = ev == "SubagentStart";
+            emit(
+                w,
+                if is_start { "agent_start" } else { "agent_end" },
+                json!({"role": arole, "agent": d["agent_id"], "src": "claude"}),
+            );
+            acts.push(HookActivity {
+                role: arole.unwrap_or_else(|| role.clone()),
+                agent: "claude-code".into(),
+                action: if is_start {
+                    "Sub-agent started".into()
+                } else {
+                    "Sub-agent completed".into()
+                },
+                status: if is_start { "working" } else { "pass" }.into(),
+                detail: d["agent_id"]
+                    .as_str()
+                    .unwrap_or("")
+                    .chars()
+                    .take(120)
+                    .collect(),
+                file: None,
+            });
+        }
+        "PreToolUse" | "PostToolUse" | "PostToolUseFailure" => {
+            let phase = match ev {
+                "PreToolUse" => "start",
+                "PostToolUse" => "end",
+                _ => "fail",
+            };
+            let tool_name = d["tool_name"].as_str().unwrap_or("tool");
+            let br = brief(&d["tool_input"], detail);
+            emit(
+                w,
+                "tool",
+                json!({"role": role, "tool": d["tool_name"], "phase": phase, "detail": br, "src": "claude"}),
+            );
+            acts.push(HookActivity {
+                role,
+                agent: "claude-code".into(),
+                action: tool_name.chars().take(80).collect(),
+                status: match phase {
+                    "start" => "working",
+                    "end" => "pass",
+                    _ => "fail",
+                }
+                .into(),
+                detail: br,
+                file: if detail {
+                    file_of(&d["tool_input"])
+                } else {
+                    None
+                },
+            });
+        }
         "UserPromptSubmit" => emit(
             w,
             "prompt",
@@ -141,13 +194,25 @@ fn claude(w: &Path, d: &Value, detail: bool) {
             "notify",
             json!({"role": role, "kind": d["notification_type"], "text": txt(&d["message"], 140, true), "src": "claude"}),
         ),
-        "Stop" => emit(w, "turn_end", json!({"role": role, "src": "claude"})),
+        "Stop" => {
+            emit(w, "turn_end", json!({"role": role, "src": "claude"}));
+            acts.push(HookActivity {
+                role,
+                agent: "claude-code".into(),
+                action: "Turn finished".into(),
+                status: "idle".into(),
+                detail: String::new(),
+                file: None,
+            });
+        }
         "SessionStart" | "SessionEnd" => emit(w, "session", json!({"phase": ev, "src": "claude"})),
         _ => {}
     }
+    acts
 }
 
-fn agy(w: &Path, d: &Value, detail: bool) {
+fn agy_with_activity(w: &Path, d: &Value, detail: bool) -> Vec<HookActivity> {
+    let mut acts = Vec::new();
     let ev = d["hookEventName"].as_str().unwrap_or("");
     let conv = d["conversationId"].as_str().unwrap_or("").to_string();
     let sub = conv != d["rootConversationId"].as_str().unwrap_or(&conv);
@@ -178,6 +243,16 @@ fn agy(w: &Path, d: &Value, detail: bool) {
                         .or_else(|| role_in(s["Prompt"].as_str().unwrap_or("")))
                         .or_else(|| s["TypeName"].as_str().map(String::from));
                     emit(w, "agent_start", json!({"role": r, "src": "antigravity"}));
+                    if let Some(rn) = r {
+                        acts.push(HookActivity {
+                            role: rn,
+                            agent: "antigravity".into(),
+                            action: "Sub-agent started".into(),
+                            status: "working".into(),
+                            detail: String::new(),
+                            file: None,
+                        });
+                    }
                 }
             }
             let phase = if ev == "PreToolUse" {
@@ -187,16 +262,61 @@ fn agy(w: &Path, d: &Value, detail: bool) {
             } else {
                 "fail"
             };
+            let tname = tc["name"].as_str().unwrap_or("tool");
+            let br = brief(&tc["args"], detail);
             emit(
                 w,
                 "tool",
-                json!({"role": role, "tool": tc["name"], "phase": phase, "detail": brief(&tc["args"], detail), "src": "antigravity"}),
+                json!({"role": role, "tool": tc["name"], "phase": phase, "detail": br, "src": "antigravity"}),
             );
+            acts.push(HookActivity {
+                role,
+                agent: "antigravity".into(),
+                action: tname.chars().take(80).collect(),
+                status: match phase {
+                    "start" => "working",
+                    "end" => "pass",
+                    _ => "fail",
+                }
+                .into(),
+                detail: br,
+                file: if detail { file_of(&tc["args"]) } else { None },
+            });
         }
-        "Stop" => emit(w, "turn_end", json!({"role": role, "src": "antigravity"})),
+        "Stop" => {
+            emit(w, "turn_end", json!({"role": role, "src": "antigravity"}));
+            acts.push(HookActivity {
+                role,
+                agent: "antigravity".into(),
+                action: "Turn finished".into(),
+                status: "idle".into(),
+                detail: String::new(),
+                file: None,
+            });
+        }
         "SessionStart" => emit(w, "session", json!({"phase": ev, "src": "antigravity"})),
         _ => {}
     }
+    acts
+}
+
+/// `kakuin hook <claude|antigravity>`: đọc JSON từ stdin, ghi sự kiện chuẩn hóa. Luôn exit 0.
+#[allow(dead_code)]
+pub fn hook(src: &str) -> i32 {
+    let mut s = String::new();
+    let _ = std::io::stdin().read_to_string(&mut s);
+    if let Ok(d) = serde_json::from_str::<Value>(&s) {
+        if let Some(root) = find_root(&d) {
+            let detail = std::env::var("KAKUIN_HOOK_DETAIL")
+                .map(|v| v != "0")
+                .unwrap_or(true);
+            let _ = parse_and_emit(src, &root, &d, detail);
+        }
+    }
+    if src == "antigravity" {
+        print!("{{}}");
+    }
+    0
 }
 
 // ---- cài / gỡ hook ----
@@ -355,3 +475,7 @@ pub fn status(ai: &str, root: &Path, shared: bool) -> String {
         p.display()
     )
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/hooks.rs"]
+mod tests;

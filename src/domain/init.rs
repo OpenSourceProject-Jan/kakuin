@@ -1,5 +1,5 @@
 //! `init` và `doctor`: sinh skill/sub-agent riêng cho từng công cụ từ MỘT nguồn (data/ nhúng sẵn trong binary).
-use crate::util::*;
+use crate::core::{security, util::*};
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
@@ -138,7 +138,7 @@ pub fn detect_targets(root: &Path) -> Vec<String> {
     t
 }
 
-pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
+pub fn build_plan_for_user(root: &Path, targets: &[String], user_id: Option<&str>) -> Vec<Item> {
     let mut items = vec![];
     for (name, bytes) in DATA.iter() {
         if RUNTIME.iter().any(|p| name.starts_with(p)) && !name.starts_with("roles/experimental/_")
@@ -164,8 +164,103 @@ pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
     let names: Vec<&String> = det.as_object().unwrap().keys().collect();
     items.push(it(K::Once, ".team/project.json", pretty(&json!({"_note": "Mỗi check là MỘT lệnh shell chạy ở gốc dự án; exit code 0 là pass. Đặt ngưỡng (coverage...) trong chính lệnh. Check thiếu = chưa kiểm chứng. Các lệnh dưới đây chỉ là gợi ý tự động, hãy kiểm tra và bổ sung (coverage, sast, sca).", "_detected": names, "commands": det}))));
     items.push(it(K::Block, "AGENTS.md", agents_block()));
-    let roles = cfg(root, "config/roles.json");
-    let roles = roles["roles"].as_object().cloned().unwrap_or_default();
+
+    // Load per-user sub-agent config directly from `.team/users/<user>/subagents.json` (domain -> core only).
+    let uid_clean = user_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && security::safe_ident(s, 32, "") == *s);
+    let user_cfg =
+        uid_clean.and_then(|u| read_json(&team(root).join("users").join(u).join("subagents.json")));
+    let ov_map = user_cfg.as_ref().and_then(|v| v["overrides"].as_object());
+
+    let roles_cfg = cfg(root, "config/roles.json");
+    let mut active_roles: Vec<(String, String, String, bool)> = Vec::new(); // (id, description, prompt_body, read_only)
+
+    if let Some(core_map) = roles_cfg["roles"].as_object() {
+        for (r, d) in core_map {
+            let ov = ov_map.and_then(|m| m.get(r)).and_then(Value::as_object);
+            let enabled = ov
+                .and_then(|o| o.get("enabled"))
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            if !enabled {
+                continue;
+            }
+            let mut body = role_prompt(d["prompt"].as_str().unwrap_or(""));
+            if let (Some(uid), Some(ci)) = (
+                uid_clean,
+                ov.and_then(|o| o.get("custom_instructions"))
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+            ) {
+                body.push_str(&format!("\n\n## User Instructions (@{})\n{}\n", uid, ci));
+            }
+            active_roles.push((r.clone(), desc(r).to_string(), body, r == "reviewer"));
+        }
+    }
+
+    if let (Some(uid), Some(exp_map)) = (uid_clean, roles_cfg["experimental"].as_object()) {
+        for (r, d) in exp_map {
+            let ov = ov_map.and_then(|m| m.get(r)).and_then(Value::as_object);
+            let enabled = ov
+                .and_then(|o| o.get("enabled"))
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            if !enabled {
+                continue;
+            }
+            let mut body = role_prompt(d["prompt"].as_str().unwrap_or(""));
+            if let Some(ci) = ov
+                .and_then(|o| o.get("custom_instructions"))
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                body.push_str(&format!("\n\n## User Instructions (@{})\n{}\n", uid, ci));
+            }
+            let description = ov
+                .and_then(|o| o.get("display_name"))
+                .and_then(Value::as_str)
+                .unwrap_or(r)
+                .to_string();
+            active_roles.push((r.clone(), description, body, false));
+        }
+    }
+
+    if let (Some(uid), Some(custom_arr)) = (
+        uid_clean,
+        user_cfg.as_ref().and_then(|v| v["custom_roles"].as_array()),
+    ) {
+        for c in custom_arr {
+            if c["enabled"].as_bool() == Some(false) {
+                continue;
+            }
+            let rid = c["id"].as_str().unwrap_or("");
+            if rid.is_empty() || security::safe_ident(rid, 32, "") != rid {
+                continue;
+            }
+            let dn = c["display_name"].as_str().unwrap_or(rid);
+            let dtext = c["description"].as_str().unwrap_or(dn);
+            let ci = c["custom_instructions"].as_str().unwrap_or("");
+            let mut body = format!(
+                "# Role: {} ({})\n\n{}\n",
+                rid,
+                dn,
+                if dtext.is_empty() { dn } else { dtext }
+            );
+            if !ci.trim().is_empty() {
+                body.push_str(&format!(
+                    "\n## User Instructions (@{})\n{}\n",
+                    uid,
+                    ci.trim()
+                ));
+            }
+            body.push_str(&format!("\n---\n{}", data_str("roles/_common.md")));
+            active_roles.push((rid.to_string(), dtext.to_string(), body, false));
+        }
+    }
+
     if targets.iter().any(|t| t == "claude") {
         for s in SKILLS {
             items.push(it(
@@ -174,26 +269,22 @@ pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
                 render_skill(s, true),
             ));
         }
-        for (r, d) in &roles {
-            let tools = if r == "reviewer" {
+        for (r, dtext, body, read_only) in &active_roles {
+            let tools = if *read_only {
                 "tools: Read, Grep, Glob, Bash\n"
             } else {
                 ""
             };
             let description = js(&format!(
                 "Dùng khi Main Agent của team-dev giao task role {}. {}",
-                r,
-                desc(r)
+                r, dtext
             ));
             items.push(it(
                 K::File,
                 &format!(".claude/agents/team-{}.md", r),
                 format!(
                     "---\nname: team-{}\ndescription: {}\n{}---\n\n{}",
-                    r,
-                    description,
-                    tools,
-                    role_prompt(d["prompt"].as_str().unwrap_or(""))
+                    r, description, tools, body
                 ),
             ));
         }
@@ -216,16 +307,15 @@ pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
         }
     }
     if targets.iter().any(|t| t == "codex") {
-        for (r, d) in &roles {
-            let sandbox = if r == "reviewer" {
+        for (r, dtext, body, read_only) in &active_roles {
+            let sandbox = if *read_only {
                 "read-only"
             } else {
                 "workspace-write"
             };
             let description = format!(
                 "Dùng khi Main Agent của team-dev giao task role {}. {}",
-                r,
-                desc(r)
+                r, dtext
             );
             items.push(it(
                 K::File,
@@ -235,7 +325,7 @@ pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
                     js(&format!("team_{}", r.replace('-', "_"))),
                     js(&description),
                     js(sandbox),
-                    toml_string(&role_prompt(d["prompt"].as_str().unwrap_or("")))
+                    toml_string(body)
                 ),
             ));
         }
@@ -249,6 +339,11 @@ pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
         ));
     }
     items
+}
+
+#[allow(dead_code)]
+pub fn build_plan(root: &Path, targets: &[String]) -> Vec<Item> {
+    build_plan_for_user(root, targets, None)
 }
 
 fn replace_block(cur: &str, block: &str, b: &str, e: &str) -> String {
@@ -356,7 +451,14 @@ pub fn apply(root: &Path, items: &[Item], force: bool, dry: bool) -> Vec<(String
     rep
 }
 
-pub fn cmd_init(root: &Path, ai: &str, force: bool, dry: bool, verbose: bool) -> i32 {
+pub fn cmd_init_for_user(
+    root: &Path,
+    ai: &str,
+    force: bool,
+    dry: bool,
+    verbose: bool,
+    user_id: Option<&str>,
+) -> i32 {
     if !root.is_dir() {
         eprintln!("Không phải thư mục: {}", root.display());
         return 2;
@@ -380,7 +482,16 @@ pub fn cmd_init(root: &Path, ai: &str, force: bool, dry: bool, verbose: bool) ->
         );
         return 2;
     }
-    let rep = apply(root, &build_plan(root, &sel), force, dry);
+    if let Some(u) = user_id {
+        if security::safe_ident(u, 32, "") != u {
+            eprintln!(
+                "--user không hợp lệ: {} (chỉ dùng a-z, A-Z, 0-9, -, _, tối đa 32 ký tự)",
+                u
+            );
+            return 2;
+        }
+    }
+    let rep = apply(root, &build_plan_for_user(root, &sel, user_id), force, dry);
     let mut counts: Vec<(String, usize)> = vec![];
     for (st, rel) in &rep {
         match counts.iter_mut().find(|(s, _)| s == st) {
@@ -569,4 +680,143 @@ pub fn cmd_doctor(root: &Path) -> i32 {
     } else {
         0
     }
+}
+
+pub fn init_report_for_user(
+    root: &Path,
+    ai: &str,
+    force: bool,
+    dry_run: bool,
+    user_id: Option<&str>,
+) -> Value {
+    let valid = ["claude", "codex", "antigravity", "generic"];
+    let sel: Vec<String> = match ai {
+        "auto" => detect_targets(root),
+        "all" => valid.iter().map(|s| s.to_string()).collect(),
+        s => s
+            .split(',')
+            .map(str::trim)
+            .filter(|t| valid.contains(t))
+            .map(String::from)
+            .collect(),
+    };
+    if sel.is_empty() {
+        return json!({
+            "ok": false,
+            "error": "Không có target IDE hợp lệ (claude, codex, antigravity, generic, auto, all).",
+        });
+    }
+    let items = build_plan_for_user(root, &sel, user_id);
+    let results = apply(root, &items, force, dry_run);
+    let mut counts: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    let list: Vec<Value> = results
+        .into_iter()
+        .map(|(path, action)| {
+            *counts.entry(action.clone()).or_insert(0) += 1;
+            json!({"path": path, "action": action})
+        })
+        .collect();
+    json!({
+        "ok": true,
+        "dry_run": dry_run,
+        "force": force,
+        "targets": sel,
+        "counts": counts,
+        "items": list,
+    })
+}
+
+pub fn workspace_doctor_checks(root: &Path) -> Vec<Value> {
+    let mut checks: Vec<Value> = Vec::new();
+    let team = root.join(".team");
+    let push_check =
+        |checks: &mut Vec<Value>, id: &str, label: &str, status: &str, detail: String| {
+            checks.push(json!({
+                "id": id,
+                "label": label,
+                "status": status,
+                "ok": status == "OK",
+                "detail": detail,
+            }));
+        };
+
+    if !team.is_dir() {
+        push_check(
+            &mut checks,
+            "team_dir",
+            ".team/",
+            "FAIL",
+            "Chưa có .team/ (chạy `kakuin init`).".into(),
+        );
+    } else {
+        for d in ["config", "roles", "templates", "schemas"] {
+            let exists = team.join(d).is_dir();
+            push_check(
+                &mut checks,
+                &format!("team_{}", d),
+                &format!(".team/{}", d),
+                if exists { "OK" } else { "FAIL" },
+                if exists {
+                    "Đã cài đặt".into()
+                } else {
+                    "Thiếu thư mục".into()
+                },
+            );
+        }
+        match read_json(&team.join("project.json")) {
+            Some(p) => {
+                let gates = cfg(root, "config/gates.json");
+                for tier in ["low", "standard", "high"] {
+                    let miss: Vec<String> = gates["tiers"][tier]["checks"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default()
+                        .iter()
+                        .filter_map(|c| c.as_str())
+                        .filter(|c| {
+                            p["commands"][c].is_null()
+                                || p["commands"][c]
+                                    .as_str()
+                                    .map(|s| s.trim().is_empty())
+                                    .unwrap_or(false)
+                        })
+                        .map(String::from)
+                        .collect();
+                    push_check(
+                        &mut checks,
+                        &format!("tier_{}", tier),
+                        &format!("Tier {} checks", tier),
+                        if miss.is_empty() { "OK" } else { "WARN" },
+                        if miss.is_empty() {
+                            "Đủ lệnh kiểm tra".into()
+                        } else {
+                            format!("Thiếu lệnh: {}", miss.join(", "))
+                        },
+                    );
+                }
+            }
+            None => push_check(
+                &mut checks,
+                "project_json",
+                ".team/project.json",
+                "WARN",
+                "Chưa có hoặc JSON hỏng".into(),
+            ),
+        }
+    }
+
+    let ag = fs::read_to_string(root.join("AGENTS.md")).unwrap_or_default();
+    push_check(
+        &mut checks,
+        "agents_md",
+        "AGENTS.md",
+        if ag.contains(MD_B) { "OK" } else { "WARN" },
+        if ag.contains(MD_B) {
+            "Có khối kakuin".into()
+        } else {
+            "Chưa có khối kakuin".into()
+        },
+    );
+
+    checks
 }

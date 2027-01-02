@@ -13,8 +13,8 @@ jobs:
   build-vsix:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Compile & Package VS Code Extension (.vsix)
@@ -23,7 +23,7 @@ jobs:
           npm ci
           npm run compile
           npm run package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: kakuin-ide-bridge-vsix
           path: extensions/vscode/kakuin-ide-bridge.vsix
@@ -45,12 +45,12 @@ jobs:
             artifact: desktop/dist/*.AppImage
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: kakuin-ide-bridge-vsix
           path: extensions/vscode
@@ -68,7 +68,7 @@ jobs:
           npm run test:unit
           npm run stage:bin
           npm run ${{ matrix.dist_cmd }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
           path: ${{ matrix.artifact }}
